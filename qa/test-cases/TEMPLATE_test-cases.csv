@@ -1,0 +1,9 @@
+Test Case ID,Module,Feature / Route,Technique,Priority,Role,Preconditions,Test Steps,Test Data,Expected Result,Actual Result,Status,Bug ID (Jira),Tester
+TC-AUTH-001,M1_Auth,Đăng nhập (/login),EP (Valid),High,MEMBER,"Đã chạy seed-demo.ps1","1. Mở /login
+2. Nhập email và mật khẩu đúng
+3. Bấm Đăng nhập","email=ha@demo.familyconnect.vn; pass=Demo@2026","Đăng nhập thành công, chuyển hướng vào trang chủ /, lưu JWT token hợp lệ",,Not Run,,TV1
+TC-AUTH-002,M1_Auth,Đăng nhập (/login),EP (Invalid),High,GUEST,"Đã chạy seed-demo.ps1","1. Mở /login
+2. Nhập đúng email nhưng sai mật khẩu
+3. Bấm Đăng nhập","email=ha@demo.familyconnect.vn; pass=SaiMatKhau123","Trả về lỗi 401, hiển thị thông báo sai thông tin đăng nhập, không cấp token",,Not Run,,TV1
+TC-AUTH-003,M1_RBAC,Phân quyền (/admin/nguoi-dung),Decision Table,Highest,MEMBER,"Đang đăng nhập bằng tài khoản MEMBER (ha@demo.familyconnect.vn)","1. Truy cập trực tiếp URL /admin/nguoi-dung
+2. Hoặc gọi GET /api/v1/admin/users kèm token của MEMBER","role=MEMBER","Bị chặn truy cập (UI chuyển hướng / báo 403; API trả HTTP 403 Forbidden)",,Not Run,,TV1
