@@ -83,9 +83,14 @@ powershell -ExecutionPolicy Bypass -File docker\seed-demo.ps1
 
 ## 5. Cấu trúc thư mục `qa/`
 
+> 🤖 **Dùng AI Agent để làm nhanh theo từng tuần?** Xem ngay [qa/agent-guides/README.md](agent-guides/README.md) và file mission brief riêng cho từng người (`TV1.md` – `TV5.md`). File `AGENTS.md` (và `CLAUDE.md`) ở thư mục gốc repo sẽ tự động được nạp bởi Cursor, Antigravity, Claude Code, Codex, Copilot...
+
 ```text
 qa/
 ├── README.md                              # Tài liệu này
+├── agent-guides/
+│   ├── README.md                          # Bộ Prompt mẫu copy-paste theo 5 tuần cho mọi AI Agent
+│   └── TV1.md .. TV5.md                   # Hồ sơ nhiệm vụ + mã Jira TEST-xx riêng từng thành viên
 ├── jira/
 │   ├── README.md                          # Hướng dẫn import Backlog CSV & nối GitHub vào Jira
 │   ├── backlog-5-weeks.csv                # 6 Epics + 35 Tasks chia sẵn cho 5 tuần × 5 thành viên
