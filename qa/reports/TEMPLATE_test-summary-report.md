@@ -3,7 +3,7 @@
 - **Dự án:** FamilyConnect (`KCPM`)
 - **Phạm vi:** Web Frontend (`Next.js 15`) + Backend REST API (`Spring Boot 3.3`)
 - **Thời gian thực hiện:** 5 Sprint (Tuần 1 – Tuần 5)
-- **Nhóm thực hiện:** TV1, TV2, TV3, TV4, TV5
+- **Nhóm thực hiện:** TV1 (Gia Huy 1), TV2 (Nguyễn Minh Trí), TV3 (Hiệp Nguyễn), TV4 (Hoàng Nguyễn Vũ), TV5 (Ngo Xuan Thang)
 
 ---
 
@@ -11,11 +11,11 @@
 
 | Module | Phụ trách | Tổng Test Case | Pass | Fail | Blocked / Skip | Tỷ lệ Pass (%) |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| M1: Auth, RBAC & Admin | TV1 | 0 | 0 | 0 | 0 | 0% |
-| M2: Gia phả & Xưng hô | TV2 | 0 | 0 | 0 | 0 | 0% |
-| M3: Cộng đồng & Kiểm duyệt | TV3 | 0 | 0 | 0 | 0 | 0% |
-| M4: Sự kiện & RSVP | TV4 | 0 | 0 | 0 | 0 | 0% |
-| M5: Di sản, Danh bạ & Dashboard | TV5 | 0 | 0 | 0 | 0 | 0% |
+| M1: Auth, RBAC & Admin | TV1 — Gia Huy 1 | 0 | 0 | 0 | 0 | 0% |
+| M2: Gia phả & Xưng hô | TV2 — Nguyễn Minh Trí | 0 | 0 | 0 | 0 | 0% |
+| M3: Cộng đồng & Kiểm duyệt | TV3 — Hiệp Nguyễn | 0 | 0 | 0 | 0 | 0% |
+| M4: Sự kiện & RSVP | TV4 — Hoàng Nguyễn Vũ | 0 | 0 | 0 | 0 | 0% |
+| M5: Di sản, Danh bạ & Dashboard | TV5 — Ngo Xuan Thang | 0 | 0 | 0 | 0 | 0% |
 | **Tổng cộng** | **5 thành viên** | **0** | **0** | **0** | **0** | **0%** |
 
 ---

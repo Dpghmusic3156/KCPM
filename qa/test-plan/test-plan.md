@@ -3,7 +3,7 @@
 - **Dự án kiểm thử:** FamilyConnect — Nền tảng Cộng đồng Gia đình số (`KCPM`)
 - **Phiên bản tài liệu:** 1.0 (Khởi tạo Sprint 1)
 - **Thời gian thực hiện:** 5 tuần (5 Sprint Scrum, mỗi Sprint = 1 tuần)
-- **Nhóm thực hiện:** 5 thành viên (`TV1` – `TV5`)
+- **Nhóm thực hiện:** 5 thành viên — `TV1` Gia Huy 1 (QA Lead), `TV2` Nguyễn Minh Trí, `TV3` Hiệp Nguyễn, `TV4` Hoàng Nguyễn Vũ, `TV5` Ngo Xuan Thang
 - **Công cụ quản lý:** Jira Cloud (`TEST`) + GitHub (`Dpghmusic3156/KCPM`)
 
 ---
