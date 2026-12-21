@@ -1,0 +1,28 @@
+# Build
+target/
+build/
+node_modules/
+.next/
+dist/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.log
+
+# Môi trường và bí mật (KHÔNG commit)
+.env
+.env.local
+*.pem
+*.key
+backups/
+# Tệp người dùng tải lên khi chạy backend không đặt MEDIA_STORAGE_PATH (mặc định ./uploads)
+uploads/
+
+# Hệ điều hành
+.DS_Store
+Thumbs.db
+
+# Tài liệu học cá nhân, chỉ giữ ở máy (không đưa lên Git)
+docs/09-report/huong-dan-hoc-he-thong.md

@@ -1,0 +1,56 @@
+{
+  "expo": {
+    "name": "FamilyConnect",
+    "slug": "familyconnect",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "vn.familyconnect.app",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#C9A84C",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "./plugins/with-cleartext-traffic",
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Cho phép FamilyConnect chọn ảnh để đăng lên bảng tin.",
+          "cameraPermission": "Cho phép FamilyConnect chụp ảnh để đăng lên bảng tin.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#F5F0E8"
+        }
+      ],
+      "expo-status-bar"
+    ],
+    "scheme": "familyconnect",
+    "extra": {
+      "eas": {
+        "projectId": "bca2d35c-82fc-4d7a-80db-71431325442c"
+      }
+    },
+    "owner": "thajnktuaans"
+  }
+}

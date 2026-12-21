@@ -1,0 +1,1241 @@
+# Người viết: TV2 (Nguyễn Minh Trí). Task SCRUM-18. Theo quy ước ../conventions.md (SCRUM-21)
+# Response thành công: { success: true, data, meta? }   Lỗi: { success: false, error: { code, message, details } }
+# Mã lỗi riêng GEN_001..GEN_014 (HTTP 409) giải thích ở docs/01-srs/use-cases/genealogy.md mục 7.2, theo quy tắc mã lỗi riêng ở conventions.md mục 3.2
+openapi: 3.0.3
+info:
+  title: FamilyConnect - Gia phả
+  version: 0.4.0
+  description: |
+    Module genealogy. Mọi API yêu cầu đăng nhập (Bearer JWT) và lọc theo family_id của người dùng (chống IDOR).
+    Người chưa xác minh gọi API dữ liệu gia đình nhận 403 PERM_002. Gia đình khác nhận 403 PERM_001.
+    Dữ liệu riêng tư (ngày sinh đầy đủ, địa chỉ chi tiết, trẻ em dưới 16 tuổi) được ẩn theo vai trò (privacy.md).
+servers:
+  - url: /api/v1
+security:
+  - bearerAuth: []
+tags:
+  - { name: families, description: UC-GEN-01 }
+  - { name: branches, description: UC-GEN-02 }
+  - { name: persons, description: UC-GEN-03 }
+  - { name: parent-child, description: UC-GEN-04 }
+  - { name: marriages, description: UC-GEN-05 }
+  - { name: tree, description: UC-GEN-06 }
+  - { name: relationships, description: "UC-GEN-07, UC-GEN-08" }
+
+paths:
+  /families:
+    get:
+      operationId: listMyFamilies
+      x-roles: [MEMBER, BRANCH_ADMIN, SYSTEM_ADMIN]
+      tags: [families]
+      summary: Gia đình của tôi (UC-GEN-01)
+      description: Trả danh sách gia đình mà người dùng thuộc về (tối đa 1 theo BR-GEN-15, vẫn trả dạng danh sách).
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/size'
+        - $ref: '#/components/parameters/sort'
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FamilyListResponse' }
+              example:
+                success: true
+                data:
+                  - { id: 3f2a8c1e-0b7d-4e55-9a31-5d2c6b8e1a01, name: Dòng họ Nguyễn, description: Gia đình gốc Nghệ An, createdBy: 9b1c2d3e-4f50-4a61-8b72-0c1d2e3f4a5b, createdAt: '2026-10-01T08:00:00Z', updatedAt: '2026-10-01T08:00:00Z' }
+                meta: { page: 0, size: 20, total: 1 }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      operationId: createFamily
+      x-roles: [MEMBER, SYSTEM_ADMIN]
+      tags: [families]
+      summary: Tạo gia đình (UC-GEN-01)
+      description: Người dùng thường tạo thì trở thành chủ gia đình (BRANCH_ADMIN quản lý cả gia đình). Chỉ người chưa thuộc gia đình nào (BR-GEN-15), kể cả MEMBER chưa xác minh. SYSTEM_ADMIN cũng được tạo (srs.md Phụ lục A) nhưng không trở thành thành viên hay BRANCH_ADMIN của gia đình và không bị lỗi GEN_013.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FamilyInput' }
+            example: { name: Dòng họ Nguyễn, description: Gia đình gốc Nghệ An }
+      responses:
+        '201':
+          description: Đã tạo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FamilyResponse' }
+              example:
+                success: true
+                data: { id: 3f2a8c1e-0b7d-4e55-9a31-5d2c6b8e1a01, name: Dòng họ Nguyễn, description: Gia đình gốc Nghệ An, createdBy: 9b1c2d3e-4f50-4a61-8b72-0c1d2e3f4a5b, createdAt: '2026-10-01T08:00:00Z', updatedAt: '2026-10-01T08:00:00Z' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409':
+          description: GEN_013 người dùng đã thuộc một gia đình
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+              example: { success: false, error: { code: GEN_013, message: Bạn đã thuộc một gia đình, details: [] } }
+
+  /families/{familyId}:
+    parameters:
+      - $ref: '#/components/parameters/familyId'
+    get:
+      operationId: getFamily
+      x-roles: [MEMBER, BRANCH_ADMIN, SYSTEM_ADMIN]
+      tags: [families]
+      summary: Xem gia đình (UC-GEN-01)
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FamilyResponse' }
+              example:
+                success: true
+                data: { id: 3f2a8c1e-0b7d-4e55-9a31-5d2c6b8e1a01, name: Dòng họ Nguyễn, description: Gia đình gốc Nghệ An, createdBy: 9b1c2d3e-4f50-4a61-8b72-0c1d2e3f4a5b, createdAt: '2026-10-01T08:00:00Z', updatedAt: '2026-10-01T08:00:00Z' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      operationId: updateFamily
+      x-roles: [BRANCH_ADMIN, SYSTEM_ADMIN]
+      tags: [families]
+      summary: Sửa gia đình (UC-GEN-01)
+      description: Quyền BRANCH_ADMIN, SYSTEM_ADMIN.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FamilyInput' }
+            example: { name: Dòng họ Nguyễn Văn, description: Cập nhật mô tả }
+      responses:
+        '200':
+          description: Đã cập nhật
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FamilyResponse' }
+              example:
+                success: true
+                data: { id: 3f2a8c1e-0b7d-4e55-9a31-5d2c6b8e1a01, name: Dòng họ Nguyễn Văn, description: Cập nhật mô tả, createdBy: 9b1c2d3e-4f50-4a61-8b72-0c1d2e3f4a5b, createdAt: '2026-10-01T08:00:00Z', updatedAt: '2026-10-02T09:30:00Z' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      operationId: deleteFamily
+      x-roles: [SYSTEM_ADMIN]
+      tags: [families]
+      summary: Xóa mềm gia đình (UC-GEN-01)
+      description: Chỉ SYSTEM_ADMIN. Còn thành viên thì GEN_001.
+      responses:
+        '200':
+          description: Đã xóa
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EmptyResponse' }
+              example: { success: true, data: null }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: GEN_001 gia đình còn thành viên
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+              example: { success: false, error: { code: GEN_001, message: Gia đình còn thành viên nên không xóa được, details: [] } }
+
+  /families/{familyId}/branches:
+    parameters:
+      - $ref: '#/components/parameters/familyId'
+    get:
+      operationId: listBranches
+      x-roles: [MEMBER, BRANCH_ADMIN, SYSTEM_ADMIN]
+      tags: [branches]
+      summary: Danh sách chi họ (UC-GEN-02)
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/size'
+        - $ref: '#/components/parameters/sort'
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BranchListResponse' }
+              example:
+                success: true
+                data:
+                  - { id: 7c4d1e22-8a90-4b3f-a5c6-1d2e3f405162, familyId: 3f2a8c1e-0b7d-4e55-9a31-5d2c6b8e1a01, name: Chi nhất, parentBranchId: null, originPersonId: null, description: null, createdAt: '2026-10-01T08:10:00Z', updatedAt: '2026-10-01T08:10:00Z' }
+                meta: { page: 0, size: 20, total: 1 }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      operationId: createBranch
+      x-roles: [BRANCH_ADMIN, SYSTEM_ADMIN]
+      tags: [branches]
+      summary: Tạo chi họ (UC-GEN-02)
+      description: Người lập chi (originPersonId) chưa thuộc chi nào thì vào chi mới; sửa chi cũng vậy (BR-GEN-30).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BranchInput' }
+            example: { name: Chi nhất, parentBranchId: null, originPersonId: null, description: Chi trưởng }
+      responses:
+        '201':
+          description: Đã tạo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BranchResponse' }
+              example:
+                success: true
+                data: { id: 7c4d1e22-8a90-4b3f-a5c6-1d2e3f405162, familyId: 3f2a8c1e-0b7d-4e55-9a31-5d2c6b8e1a01, name: Chi nhất, parentBranchId: null, originPersonId: null, description: Chi trưởng, createdAt: '2026-10-01T08:10:00Z', updatedAt: '2026-10-01T08:10:00Z' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: GEN_003 chi cha tạo vòng lặp
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+              example: { success: false, error: { code: GEN_003, message: Chi cha tạo vòng lặp, details: [] } }
+
+  /families/{familyId}/branch-heads:
+    parameters:
+      - $ref: '#/components/parameters/familyId'
+    get:
+      operationId: listBranchHeads
+      x-roles: [MEMBER, BRANCH_ADMIN, SYSTEM_ADMIN]
+      tags: [branches]
+      summary: Trưởng chi của từng chi (chọn tay hoặc theo dòng, BR-GEN-29)
+      responses:
+        '200':
+          description: Mỗi chi một dòng
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BranchHeadListResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /branches/{branchId}/head:
+    parameters:
+      - $ref: '#/components/parameters/branchId'
+    put:
+      operationId: setBranchHead
+      x-roles: [BRANCH_ADMIN, SYSTEM_ADMIN]
+      tags: [branches]
+      summary: Chọn tay trưởng chi, kể cả người chưa có tài khoản (BR-GEN-29)
+      description: Trưởng họ (BRANCH_ADMIN không gán chi) hoặc SYSTEM_ADMIN. personId null thì quay về trưởng chi theo dòng. Người không thuộc dòng họ hoặc đã mất 400 VALID_001.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BranchHeadInput' }
+      responses:
+        '200':
+          description: Trưởng chi sau khi đổi
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BranchHeadResponse' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /branches/{branchId}:
+    parameters:
+      - $ref: '#/components/parameters/branchId'
+    put:
+      operationId: updateBranch
+      x-roles: [BRANCH_ADMIN, SYSTEM_ADMIN]
+      tags: [branches]
+      summary: Sửa chi họ (UC-GEN-02)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BranchInput' }
+            example: { name: Chi nhất (trưởng), parentBranchId: null, originPersonId: 5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d, description: Cập nhật }
+      responses:
+        '200':
+          description: Đã cập nhật
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BranchResponse' }
+              example:
+                success: true
+                data: { id: 7c4d1e22-8a90-4b3f-a5c6-1d2e3f405162, familyId: 3f2a8c1e-0b7d-4e55-9a31-5d2c6b8e1a01, name: Chi nhất (trưởng), parentBranchId: null, originPersonId: 5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d, description: Cập nhật, createdAt: '2026-10-01T08:10:00Z', updatedAt: '2026-10-02T10:00:00Z' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: GEN_003 chi cha tạo vòng lặp
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+              example: { success: false, error: { code: GEN_003, message: Chi cha tạo vòng lặp, details: [] } }
+    delete:
+      operationId: deleteBranch
+      x-roles: [BRANCH_ADMIN, SYSTEM_ADMIN]
+      tags: [branches]
+      summary: Xóa mềm chi họ (UC-GEN-02)
+      responses:
+        '200':
+          description: Đã xóa
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EmptyResponse' }
+              example: { success: true, data: null }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: GEN_002 chi còn thành viên hoặc chi con
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+              example: { success: false, error: { code: GEN_002, message: Chi còn thành viên hoặc chi con, details: [] } }
+
+  /families/{familyId}/persons:
+    parameters:
+      - $ref: '#/components/parameters/familyId'
+    get:
+      operationId: listPersons
+      x-roles: [MEMBER, BRANCH_ADMIN, SYSTEM_ADMIN]
+      tags: [persons]
+      summary: Danh sách thành viên (UC-GEN-03)
+      description: Trường nhạy cảm được ẩn theo vai trò và tuổi (BR-GEN-10). Trường bị ẩn trả null.
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/size'
+        - $ref: '#/components/parameters/sort'
+        - { name: q, in: query, description: 'Tìm theo một phần họ tên, không phân biệt hoa thường và không dấu (gõ "to" khớp "Tổ")', schema: { type: string } }
+        - { name: branchId, in: query, description: Lọc theo chi họ, schema: { type: string, format: uuid } }
+        - { name: isDeceased, in: query, description: 'Lọc theo trạng thái: true chỉ người đã mất, false chỉ người còn sống; bỏ trống thì lấy tất cả', schema: { type: boolean } }
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PersonListResponse' }
+              example:
+                success: true
+                data:
+                  - { id: 5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d, familyId: 3f2a8c1e-0b7d-4e55-9a31-5d2c6b8e1a01, branchId: 7c4d1e22-8a90-4b3f-a5c6-1d2e3f405162, fullName: Nguyễn Văn An, gender: MALE, birthYear: 1970, birthDate: null, birthplace: Nghệ An, currentProvince: Hà Nội, currentAddress: null, isDeceased: false, deathDate: null, burialPlace: null, avatarMediaId: null, note: null, createdAt: '2026-10-01T08:20:00Z', updatedAt: '2026-10-01T08:20:00Z' }
+                meta: { page: 0, size: 20, total: 1 }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      operationId: createPerson
+      x-roles: [BRANCH_ADMIN, SYSTEM_ADMIN]
+      tags: [persons]
+      summary: Thêm thành viên (UC-GEN-03)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PersonInput' }
+            example: { fullName: Nguyễn Văn An, gender: MALE, birthDate: '1970-05-12', birthplace: Nghệ An, currentProvince: Hà Nội, currentAddress: 12 Phố Huế, branchId: 7c4d1e22-8a90-4b3f-a5c6-1d2e3f405162, isDeceased: false }
+      responses:
+        '201':
+          description: Đã tạo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PersonResponse' }
+              example:
+                success: true
+                data: { id: 5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d, familyId: 3f2a8c1e-0b7d-4e55-9a31-5d2c6b8e1a01, branchId: 7c4d1e22-8a90-4b3f-a5c6-1d2e3f405162, fullName: Nguyễn Văn An, gender: MALE, birthYear: 1970, birthDate: '1970-05-12', birthplace: Nghệ An, currentProvince: Hà Nội, currentAddress: 12 Phố Huế, isDeceased: false, deathDate: null, burialPlace: null, avatarMediaId: null, note: null, createdAt: '2026-10-01T08:20:00Z', updatedAt: '2026-10-01T08:20:00Z' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: GEN_012 người dưới 16 tuổi không được gán tài khoản; GEN_014 hồ sơ không thuộc gia đình của tài khoản cần gắn (BR-GEN-19)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+              examples:
+                under16: { value: { success: false, error: { code: GEN_012, message: Người dưới 16 tuổi không có tài khoản đăng nhập riêng, details: [] } } }
+                otherFamily: { value: { success: false, error: { code: GEN_014, message: Hồ sơ không thuộc gia đình của tài khoản cần gắn, details: [] } } }
+
+  /persons/me:
+    get:
+      operationId: getMyPerson
+      x-roles: [MEMBER, BRANCH_ADMIN, SYSTEM_ADMIN]
+      tags: [persons]
+      summary: Hồ sơ gia phả gắn với tài khoản đang đăng nhập (trang cá nhân của tôi, SCRUM-117)
+      description: Chưa gắn hồ sơ thì 404 NOT_FOUND_001; chưa xác minh gia đình thì 403 PERM_002.
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PersonResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /persons/{personId}:
+    parameters:
+      - $ref: '#/components/parameters/personId'
+    get:
+      operationId: getPerson
+      x-roles: [MEMBER, BRANCH_ADMIN, SYSTEM_ADMIN]
+      tags: [persons]
+      summary: Xem hồ sơ thành viên (UC-GEN-03)
+      description: Trẻ em dưới 16 tuổi với MEMBER chỉ có tên, năm sinh (các trường khác null).
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PersonResponse' }
+              example:
+                success: true
+                data: { id: 5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d, familyId: 3f2a8c1e-0b7d-4e55-9a31-5d2c6b8e1a01, branchId: 7c4d1e22-8a90-4b3f-a5c6-1d2e3f405162, fullName: Nguyễn Văn An, gender: MALE, birthYear: 1970, birthDate: null, birthplace: Nghệ An, currentProvince: Hà Nội, currentAddress: null, isDeceased: false, deathDate: null, burialPlace: null, avatarMediaId: null, note: null, createdAt: '2026-10-01T08:20:00Z', updatedAt: '2026-10-01T08:20:00Z' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      operationId: updatePerson
+      x-roles: [MEMBER, BRANCH_ADMIN, SYSTEM_ADMIN]
+      tags: [persons]
+      summary: Sửa thành viên (UC-GEN-03)
+      description: "Thay toàn bộ trường của hồ sơ: gửi lại đủ các trường đọc được từ GET (người có quyền sửa luôn nhận đủ dữ liệu), trừ userId (xem PersonInput). Đánh dấu đã mất thì hôn nhân MARRIED của người đó tự chuyển WIDOWED (BR-GEN-08)."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PersonInput' }
+            example: { fullName: Nguyễn Văn An, gender: MALE, birthDate: '1950-05-12', isDeceased: true, deathDate: '2020-03-01', burialPlace: Nghĩa trang quê nhà }
+      responses:
+        '200':
+          description: Đã cập nhật
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PersonResponse' }
+              example:
+                success: true
+                data: { id: 5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d, familyId: 3f2a8c1e-0b7d-4e55-9a31-5d2c6b8e1a01, branchId: null, fullName: Nguyễn Văn An, gender: MALE, birthYear: 1950, birthDate: '1950-05-12', birthplace: null, currentProvince: null, currentAddress: null, isDeceased: true, deathDate: '2020-03-01', burialPlace: Nghĩa trang quê nhà, avatarMediaId: null, note: null, createdAt: '2026-10-01T08:20:00Z', updatedAt: '2026-10-02T11:00:00Z' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: GEN_012 người dưới 16 tuổi không được gán tài khoản; GEN_014 hồ sơ không thuộc gia đình của tài khoản cần gắn (BR-GEN-19)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+              examples:
+                under16: { value: { success: false, error: { code: GEN_012, message: Người dưới 16 tuổi không có tài khoản đăng nhập riêng, details: [] } } }
+                otherFamily: { value: { success: false, error: { code: GEN_014, message: Hồ sơ không thuộc gia đình của tài khoản cần gắn, details: [] } } }
+    delete:
+      operationId: deletePerson
+      x-roles: [BRANCH_ADMIN, SYSTEM_ADMIN]
+      tags: [persons]
+      summary: Xóa mềm thành viên (UC-GEN-03)
+      responses:
+        '200':
+          description: Đã xóa
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EmptyResponse' }
+              example: { success: true, data: null }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: GEN_004 còn quan hệ cha-mẹ-con hoặc hôn nhân
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+              example: { success: false, error: { code: GEN_004, message: 'Thành viên còn quan hệ, hãy gỡ quan hệ trước', details: [] } }
+
+  /persons/{personId}/death:
+    parameters:
+      - $ref: '#/components/parameters/personId'
+    put:
+      operationId: setPersonDeath
+      x-roles: [BRANCH_ADMIN, SYSTEM_ADMIN]
+      tags: [persons]
+      summary: Đánh dấu đã mất hoặc khôi phục khi báo nhầm (UC-GEN-03, BR-GEN-21)
+      description: "Người quản lý chi (trong phạm vi chi), trưởng họ, SYSTEM_ADMIN; áp dụng cả hồ sơ đã gắn tài khoản. isDeceased=true: hôn nhân chuyển WIDOWED, khóa tài khoản gắn với hồ sơ (BR-AUTH-23), gửi thông báo DEATH_NOTICE (BR-COM-15). isDeceased=false: khôi phục khi báo nhầm (mở khóa tài khoản, thu hồi thông báo). Không tự báo mất cho chính mình: 403 PERM_001."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DeathInput' }
+            example: { isDeceased: true, deathDate: '2026-11-20', deathTime: '14:30', burialPlace: Nghĩa trang quê nhà }
+      responses:
+        '200':
+          description: Đã cập nhật
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PersonResponse' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /persons/{personId}/account-candidates:
+    parameters:
+      - $ref: '#/components/parameters/personId'
+    get:
+      operationId: listAccountCandidates
+      x-roles: [BRANCH_ADMIN, SYSTEM_ADMIN]
+      tags: [persons]
+      summary: Tài khoản có thể gắn thay cho hồ sơ (BR-GEN-23)
+      description: Người quản lý chi của hồ sơ. Chỉ họ tên các tài khoản đã xác minh trong dòng họ chưa gắn hồ sơ nào, sắp theo họ tên.
+      responses:
+        '200':
+          description: Danh sách
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccountCandidateListResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /persons/{personId}/account-replacements:
+    parameters:
+      - $ref: '#/components/parameters/personId'
+    post:
+      operationId: replacePersonAccount
+      x-roles: [BRANCH_ADMIN, SYSTEM_ADMIN]
+      tags: [persons]
+      summary: Thay tài khoản gắn với hồ sơ khi mất tài khoản (UC-GEN-03, BR-GEN-23)
+      description: "Khóa và cho tài khoản cũ rời dòng họ (không xóa), gắn tài khoản mới, chuyển vai trò trưởng họ/chi và quyền sở hữu nội dung công khai (BR-AUTH-25). Hồ sơ chưa gắn tài khoản hoặc tài khoản mới trùng tài khoản cũ: 400 VALID_001; tài khoản mới khác dòng họ hoặc chưa xác minh: 409 GEN_014; đã gắn hồ sơ khác: 409 CONFLICT_001; tự thay tài khoản của mình: 403 PERM_001."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AccountReplacementInput' }
+            example: { newUserId: 9b1c2d3e-4f50-4a61-8b72-0c1d2e3f4a5b, reason: Mất điện thoại và email cũ }
+      responses:
+        '200':
+          description: Đã thay tài khoản
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PersonResponse' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: GEN_014 tài khoản mới không thuộc dòng họ; CONFLICT_001 tài khoản mới đã gắn hồ sơ khác
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+  /persons/{personId}/death-reports:
+    parameters:
+      - $ref: '#/components/parameters/personId'
+    post:
+      operationId: reportDeath
+      x-roles: [MEMBER, BRANCH_ADMIN, SYSTEM_ADMIN]
+      tags: [persons]
+      summary: Con ruột báo mất cha/mẹ, chờ xác nhận (BR-GEN-24)
+      description: "Chỉ người có tài khoản gắn với hồ sơ là con ruột của người còn sống; người khác 403 PERM_001. Đã mất hoặc đã có báo mất đang chờ: 409 CONFLICT_001. Người xác nhận nhận thông báo DEATH_REPORT; hết hạn sau 7 ngày."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DeathReportInput' }
+            example: { deathDate: '2026-11-20', deathTime: '14:30', burialPlace: Nghĩa trang quê nhà }
+      responses:
+        '201':
+          description: Đã gửi báo mất
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeathReportResponse' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: CONFLICT_001 đã mất hoặc đã có báo mất đang chờ
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+  /persons/{personId}/death-reports/latest:
+    parameters:
+      - $ref: '#/components/parameters/personId'
+    get:
+      operationId: getLatestDeathReport
+      x-roles: [MEMBER, BRANCH_ADMIN, SYSTEM_ADMIN]
+      tags: [persons]
+      summary: Báo mất đang chờ hoặc đã xác nhận gần nhất (BR-GEN-24)
+      description: data null nếu không có. Báo mất quá hạn được chuyển EXPIRED khi đọc. canConfirm cho biết người xem có xác nhận được không.
+      responses:
+        '200':
+          description: Báo mất hoặc null
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeathReportResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /death-reports/{reportId}/confirmations:
+    parameters:
+      - { name: reportId, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      operationId: confirmDeathReport
+      x-roles: [MEMBER, BRANCH_ADMIN, SYSTEM_ADMIN]
+      tags: [persons]
+      summary: Xác nhận báo mất (BR-GEN-24)
+      description: "Một người xác nhận là đủ: hồ sơ chuyển đã mất với hệ quả của BR-GEN-21. Không có quyền xác nhận: 403 PERM_001; đã xác nhận hoặc hết hạn: 409 CONFLICT_001. Người mất là trưởng họ/chi thì trả kèm gợi ý kế nhiệm."
+      responses:
+        '200':
+          description: Đã xác nhận
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeathReportResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: CONFLICT_001 đã xác nhận hoặc hết hạn
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+  /persons/{personId}/relatives:
+    parameters:
+      - $ref: '#/components/parameters/personId'
+    post:
+      operationId: addRelative
+      x-roles: [BRANCH_ADMIN, SYSTEM_ADMIN]
+      tags: [persons]
+      summary: Thêm người thân mới (con, cha/mẹ, vợ/chồng) và nối quan hệ trong một lần lưu (BR-GEN-26)
+      description: "Tạo hồ sơ như POST /families/{familyId}/persons rồi nối với người {personId}; một bước lỗi (VALID_001, GEN_005 đến GEN_011, PERM_001) thì không lưu gì. Người mới chưa chọn chi thì vào chi của {personId}."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RelativeInput' }
+            example: { relation: CHILD, person: { fullName: Nguyễn Văn Bình, gender: MALE, birthDate: '1985-06-01' } }
+      responses:
+        '201':
+          description: Đã tạo người mới và nối quan hệ; trả hồ sơ người mới
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PersonResponse' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: GEN_005 đến GEN_011 vi phạm quy tắc quan hệ (đã đủ cha/mẹ ruột, vòng lặp, cha mẹ không lớn tuổi hơn con...)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+  /persons/{personId}/parents:
+    parameters:
+      - $ref: '#/components/parameters/personId'
+    post:
+      operationId: addParent
+      x-roles: [BRANCH_ADMIN, SYSTEM_ADMIN]
+      tags: [parent-child]
+      summary: Thêm cha/mẹ cho thành viên (UC-GEN-04)
+      description: personId là người con. Kiểm tra BR-GEN-02 đến 05. Con chưa có chi thì tự vào chi của cha/mẹ, ưu tiên chi của cha (BR-GEN-22).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ParentInput' }
+            example: { parentId: 6b7c8d9e-0f1a-4b2c-9d3e-4f5a6b7c8d9e, parentRole: FATHER, kind: BIOLOGICAL }
+      responses:
+        '201':
+          description: Đã tạo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ParentChildResponse' }
+              example:
+                success: true
+                data: { parentId: 6b7c8d9e-0f1a-4b2c-9d3e-4f5a6b7c8d9e, childId: 5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d, parentRole: FATHER, kind: BIOLOGICAL, createdAt: '2026-10-01T08:30:00Z', updatedAt: '2026-10-01T08:30:00Z' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: GEN_005 đủ cha/mẹ ruột, GEN_006 vòng lặp tổ tiên, GEN_007 cha/mẹ sinh sau con, GEN_008 trùng quan hệ, GEN_010 người được chọn đang hoặc đã từng là vợ/chồng của con
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+              examples:
+                parentLimit: { value: { success: false, error: { code: GEN_005, message: Đã đủ cha và mẹ ruột, details: [] } } }
+                ancestorCycle: { value: { success: false, error: { code: GEN_006, message: Quan hệ này tạo vòng lặp tổ tiên, details: [] } } }
+                parentBornAfter: { value: { success: false, error: { code: GEN_007, message: Cha/mẹ phải sinh trước con, details: [] } } }
+                duplicate: { value: { success: false, error: { code: GEN_008, message: Quan hệ đã tồn tại, details: [] } } }
+                spouse: { value: { success: false, error: { code: GEN_010, message: Không được kết hôn giữa người thân, details: [] } } }
+
+  /persons/{personId}/parents/{parentId}:
+    parameters:
+      - $ref: '#/components/parameters/personId'
+      - { name: parentId, in: path, required: true, description: Id người cha/mẹ, schema: { type: string, format: uuid } }
+    delete:
+      operationId: removeParent
+      x-roles: [BRANCH_ADMIN, SYSTEM_ADMIN]
+      tags: [parent-child]
+      summary: Gỡ quan hệ cha-mẹ-con (UC-GEN-04)
+      responses:
+        '200':
+          description: Đã gỡ
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EmptyResponse' }
+              example: { success: true, data: null }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /marriages:
+    post:
+      operationId: createMarriage
+      x-roles: [BRANCH_ADMIN, SYSTEM_ADMIN]
+      tags: [marriages]
+      summary: Thêm hôn nhân (UC-GEN-05)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MarriageInput' }
+            example: { person1Id: 5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d, person2Id: 8d9e0f1a-2b3c-4d4e-8f5a-6b7c8d9e0f1a, startDate: '1995-06-20' }
+      responses:
+        '201':
+          description: Đã tạo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MarriageResponse' }
+              example:
+                success: true
+                data: { id: 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d, person1Id: 5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d, person2Id: 8d9e0f1a-2b3c-4d4e-8f5a-6b7c8d9e0f1a, status: MARRIED, startDate: '1995-06-20', endDate: null, createdAt: '2026-10-01T08:40:00Z', updatedAt: '2026-10-01T08:40:00Z' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: GEN_009 đang có hôn nhân khác, GEN_010 kết hôn giữa người thân, GEN_011 người đã mất
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+              examples:
+                alreadyMarried: { value: { success: false, error: { code: GEN_009, message: Một trong hai người đang có hôn nhân khác, details: [] } } }
+                relatives: { value: { success: false, error: { code: GEN_010, message: Không được kết hôn giữa người thân, details: [] } } }
+                deceased: { value: { success: false, error: { code: GEN_011, message: Người đã mất không thêm hôn nhân mới, details: [] } } }
+
+  /marriages/{marriageId}:
+    parameters:
+      - $ref: '#/components/parameters/marriageId'
+    put:
+      operationId: updateMarriage
+      x-roles: [MEMBER, BRANCH_ADMIN, SYSTEM_ADMIN]
+      description: "Người quản lý chi của một trong hai người; MEMBER là một trong hai vợ chồng chỉ được chuyển sang DIVORCED (BR-GEN-28). Người ngoài tộc có tài khoản đã ly hôn hết thì rời dòng họ (BR-AUTH-26)."
+      tags: [marriages]
+      summary: Đổi trạng thái hôn nhân (UC-GEN-05)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MarriageUpdate' }
+            example: { status: DIVORCED, endDate: '2010-01-15' }
+      responses:
+        '200':
+          description: Đã cập nhật
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MarriageResponse' }
+              example:
+                success: true
+                data: { id: 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d, person1Id: 5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d, person2Id: 8d9e0f1a-2b3c-4d4e-8f5a-6b7c8d9e0f1a, status: DIVORCED, startDate: '1995-06-20', endDate: '2010-01-15', createdAt: '2026-10-01T08:40:00Z', updatedAt: '2026-10-02T12:00:00Z' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      operationId: deleteMarriage
+      x-roles: [BRANCH_ADMIN, SYSTEM_ADMIN]
+      tags: [marriages]
+      summary: Xóa hôn nhân nhập nhầm (UC-GEN-05)
+      responses:
+        '200':
+          description: Đã xóa
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EmptyResponse' }
+              example: { success: true, data: null }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /families/{familyId}/tree:
+    parameters:
+      - $ref: '#/components/parameters/familyId'
+    get:
+      operationId: getFamilyTree
+      x-roles: [MEMBER, BRANCH_ADMIN, SYSTEM_ADMIN]
+      tags: [tree]
+      summary: Lấy cây gia phả dạng nodes/edges cho React Flow (UC-GEN-06)
+      description: |
+        rootId không bắt buộc, mặc định là người tổ (đời cao nhất) để thấy cả dòng họ (đổi 17/11/2026).
+        depth là số đời tải mỗi lần, tính cả người gốc (mặc định 3, ngoài 1 đến 10 trả 400 VALID_001).
+        Trả hậu duệ của người gốc kèm vợ/chồng của họ; node ở đời cuối còn con có hasMoreChildren = true,
+        lazy-load nhánh bằng cách gọi lại với rootId là node đó. rootId không thuộc gia đình trả 404.
+        Quy tắc ẩn dữ liệu (BR-GEN-10) áp dụng cho từng node: MEMBER thấy trẻ dưới 16 tuổi chỉ với tên, năm sinh.
+      parameters:
+        - { name: rootId, in: query, required: false, schema: { type: string, format: uuid } }
+        - { name: depth, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 10, default: 3 } }
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TreeResponse' }
+              example:
+                success: true
+                data:
+                  rootId: 5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d
+                  nodes:
+                    - { id: 5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d, fullName: Nguyễn Văn An, gender: MALE, birthYear: 1970, isDeceased: false, hasMoreChildren: false }
+                    - { id: 8d9e0f1a-2b3c-4d4e-8f5a-6b7c8d9e0f1a, fullName: Trần Thị Bình, gender: FEMALE, birthYear: 1972, isDeceased: false, hasMoreChildren: false }
+                    - { id: 9e0f1a2b-3c4d-4e5f-8a6b-7c8d9e0f1a2b, fullName: Nguyễn Văn Chi, gender: MALE, birthYear: 2000, isDeceased: false, hasMoreChildren: true }
+                  edges:
+                    - { id: e1, source: 5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d, target: 8d9e0f1a-2b3c-4d4e-8f5a-6b7c8d9e0f1a, type: MARRIAGE, status: MARRIED }
+                    - { id: e2, source: 5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d, target: 9e0f1a2b-3c4d-4e5f-8a6b-7c8d9e0f1a2b, type: PARENT_CHILD, kind: BIOLOGICAL }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /relationships:
+    get:
+      operationId: getRelationship
+      x-roles: [MEMBER, BRANCH_ADMIN, SYSTEM_ADMIN]
+      tags: [relationships]
+      summary: Truy vấn quan hệ A là gì của B, kèm đường đi (UC-GEN-07, UC-GEN-08)
+      description: |
+        Hai người phải cùng một gia đình mà người dùng được xem. Không có quan hệ huyết thống hoặc chưa hỗ trợ
+        thì vẫn trả 200 với supported=false (không phải lỗi). Thuật toán: docs/02-design/algorithm-relationship.md.
+      parameters:
+        - { name: personA, in: query, required: true, schema: { type: string, format: uuid } }
+        - { name: personB, in: query, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RelationshipResponse' }
+              examples:
+                found:
+                  summary: Có quan hệ
+                  value:
+                    success: true
+                    data:
+                      supported: true
+                      relation: chú
+                      description: A là chú của B
+                      commonAncestorId: 6b7c8d9e-0f1a-4b2c-9d3e-4f5a6b7c8d9e
+                      stepsFromA: 1
+                      stepsFromB: 2
+                      path:
+                        - { id: 5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d, fullName: Nguyễn Văn An }
+                        - { id: 6b7c8d9e-0f1a-4b2c-9d3e-4f5a6b7c8d9e, fullName: Nguyễn Văn Ông }
+                        - { id: 7c8d9e0f-1a2b-4c3d-8e4f-5a6b7c8d9e0f, fullName: Nguyễn Văn Bố }
+                        - { id: 9e0f1a2b-3c4d-4e5f-8a6b-7c8d9e0f1a2b, fullName: Nguyễn Văn Chi }
+                notSupported:
+                  summary: Không có quan hệ hoặc chưa hỗ trợ
+                  value:
+                    success: true
+                    data: { supported: false, relation: null, description: Chưa hỗ trợ hoặc không có quan hệ huyết thống trong dữ liệu, commonAncestorId: null, stepsFromA: null, stepsFromB: null, path: [] }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    familyId: { name: familyId, in: path, required: true, schema: { type: string, format: uuid } }
+    branchId: { name: branchId, in: path, required: true, schema: { type: string, format: uuid } }
+    personId: { name: personId, in: path, required: true, schema: { type: string, format: uuid } }
+    marriageId: { name: marriageId, in: path, required: true, schema: { type: string, format: uuid } }
+    page: { name: page, in: query, description: "Trang, bắt đầu từ 0", schema: { type: integer, minimum: 0, default: 0 } }
+    size: { name: size, in: query, description: Số phần tử mỗi trang, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+    sort: { name: sort, in: query, description: 'Sắp xếp theo tên trường JSON, ví dụ createdAt,desc', schema: { type: string, default: 'createdAt,desc' } }
+
+  responses:
+    ValidationError:
+      description: VALID_001 dữ liệu không hợp lệ
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+          example: { success: false, error: { code: VALID_001, message: Dữ liệu không hợp lệ, details: [{ field: fullName, message: Không được để trống }] } }
+    Unauthorized:
+      description: AUTH_002 chưa đăng nhập hoặc token hết hạn
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+          example: { success: false, error: { code: AUTH_002, message: Token không hợp lệ hoặc đã hết hạn, details: [] } }
+    Forbidden:
+      description: PERM_001 không đủ quyền hoặc gia đình khác; PERM_002 chưa được xác minh
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+          examples:
+            noPermission: { value: { success: false, error: { code: PERM_001, message: Bạn không có quyền thực hiện thao tác này, details: [] } } }
+            notVerified: { value: { success: false, error: { code: PERM_002, message: Tài khoản chưa được trưởng chi xác minh, details: [] } } }
+    NotFound:
+      description: NOT_FOUND_001 không tìm thấy
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+          example: { success: false, error: { code: NOT_FOUND_001, message: Không tìm thấy dữ liệu, details: [] } }
+
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [success, error]
+      properties:
+        success: { type: boolean, example: false }
+        error:
+          type: object
+          required: [code, message, details]
+          properties:
+            code: { type: string, example: GEN_005 }
+            message: { type: string }
+            details:
+              type: array
+              items:
+                type: object
+                required: [field, message]
+                properties:
+                  field: { type: string }
+                  message: { type: string }
+    EmptyResponse:
+      type: object
+      properties:
+        success: { type: boolean, example: true }
+        data: { type: object, nullable: true, example: null }
+    Meta:
+      type: object
+      properties:
+        page: { type: integer }
+        size: { type: integer }
+        total: { type: integer, format: int64 }
+
+    FamilyInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, maxLength: 150 }
+        description: { type: string, nullable: true }
+    Family:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        description: { type: string, nullable: true }
+        createdBy: { type: string, format: uuid, description: Chủ gia đình }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    FamilyResponse:
+      type: object
+      properties:
+        success: { type: boolean }
+        data: { $ref: '#/components/schemas/Family' }
+    FamilyListResponse:
+      type: object
+      properties:
+        success: { type: boolean }
+        data: { type: array, items: { $ref: '#/components/schemas/Family' } }
+        meta: { $ref: '#/components/schemas/Meta' }
+
+    BranchInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, maxLength: 150 }
+        parentBranchId: { type: string, format: uuid, nullable: true }
+        originPersonId: { type: string, format: uuid, nullable: true }
+        description: { type: string, nullable: true }
+    Branch:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        familyId: { type: string, format: uuid }
+        name: { type: string }
+        parentBranchId: { type: string, format: uuid, nullable: true }
+        originPersonId: { type: string, format: uuid, nullable: true }
+        description: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    BranchResponse:
+      type: object
+      properties:
+        success: { type: boolean }
+        data: { $ref: '#/components/schemas/Branch' }
+    BranchListResponse:
+      type: object
+      properties:
+        success: { type: boolean }
+        data: { type: array, items: { $ref: '#/components/schemas/Branch' } }
+        meta: { $ref: '#/components/schemas/Meta' }
+
+    BranchHeadInput:
+      type: object
+      properties:
+        personId: { type: string, format: uuid, nullable: true }
+    BranchHead:
+      type: object
+      properties:
+        branchId: { type: string, format: uuid }
+        branchName: { type: string }
+        parentBranchId: { type: string, format: uuid, nullable: true }
+        headPersonId: { type: string, format: uuid, nullable: true }
+        headPersonName: { type: string, nullable: true }
+        source: { type: string, enum: [MANUAL, LINEAGE], nullable: true }
+        hasAccount: { type: boolean }
+        familyHead: { type: boolean, description: Người này đồng thời là trưởng họ (kiêm) }
+    BranchHeadResponse:
+      type: object
+      properties:
+        success: { type: boolean }
+        data: { $ref: '#/components/schemas/BranchHead' }
+    BranchHeadListResponse:
+      type: object
+      properties:
+        success: { type: boolean }
+        data: { type: array, items: { $ref: '#/components/schemas/BranchHead' } }
+    RelativeInput:
+      type: object
+      required: [relation, person]
+      description: BR-GEN-26
+      properties:
+        relation: { type: string, enum: [CHILD, PARENT, SPOUSE], description: "Người mới là con, cha/mẹ hay vợ/chồng của {personId}" }
+        person: { $ref: '#/components/schemas/PersonInput' }
+        kind: { type: string, enum: [BIOLOGICAL, ADOPTED, STEP], nullable: true, description: CHILD/PARENT; mặc định BIOLOGICAL }
+        parentRole: { type: string, enum: [FATHER, MOTHER], nullable: true, description: Chỉ cần khi người làm cha/mẹ có giới tính OTHER }
+        startDate: { type: string, format: date, nullable: true, description: SPOUSE; ngày kết hôn }
+        otherParentId: { type: string, format: uuid, nullable: true, description: "CHILD: cha/mẹ còn lại (thường là vợ/chồng của {personId}), nối trong cùng giao dịch (BR-GEN-27)" }
+        divorcePrevious: { type: boolean, default: false, description: "SPOUSE: chuyển các hôn nhân MARRIED hiện có của {personId} sang DIVORCED trước khi thêm vợ/chồng mới (BR-GEN-28)" }
+        foundBranch: { type: boolean, default: false, description: "CHILD, {personId} là người tổ, người con là nam: tạo chi gốc 'Chi N' do người con lập, cùng giao dịch (BR-GEN-30)" }
+    PersonInput:
+      type: object
+      required: [fullName, gender]
+      description: Người còn sống bắt buộc có birthDate (BR-GEN-17). Người đã mất có thể chỉ có birthYear.
+      properties:
+        fullName: { type: string, maxLength: 150 }
+        gender: { type: string, enum: [MALE, FEMALE, OTHER] }
+        birthDate: { type: string, format: date, nullable: true }
+        birthYear: { type: integer, nullable: true, description: Chỉ dùng khi người đã mất chỉ biết năm sinh }
+        birthplace: { type: string, nullable: true }
+        currentProvince: { type: string, nullable: true }
+        currentAddress: { type: string, nullable: true }
+        branchId: { type: string, format: uuid, nullable: true }
+        isDeceased: { type: boolean, default: false }
+        deathDate: { type: string, format: date, nullable: true }
+        burialPlace: { type: string, nullable: true }
+        avatarMediaId: { type: string, format: uuid, nullable: true, description: "Id ảnh trong media của module community, tải bằng POST /media với ownerType=PERSON và ownerId là id của chính hồ sơ này. Vì vậy khi tạo hồ sơ phải để null, gán ảnh bằng PUT sau khi tải. Ảnh của hồ sơ khác hoặc không tồn tại: 400 VALID_001." }
+        userId: { type: string, format: uuid, nullable: true, description: "Gắn tài khoản cho hồ sơ; phải null nếu dưới 16 tuổi. Response không trả trường này, nên ở PUT giá trị null hoặc không gửi nghĩa là giữ nguyên liên kết hiện có; gỡ liên kết do module auth thực hiện qua GenealogyPort.unlinkAccount (BR-GEN-19)." }
+        note: { type: string, nullable: true, description: Không ghi nguyên nhân tử vong chi tiết }
+    Person:
+      type: object
+      description: Các trường nhạy cảm có thể là null do bị ẩn theo vai trò và tuổi (BR-GEN-10).
+      properties:
+        id: { type: string, format: uuid }
+        familyId: { type: string, format: uuid }
+        branchId: { type: string, format: uuid, nullable: true }
+        fullName: { type: string }
+        gender: { type: string, enum: [MALE, FEMALE, OTHER] }
+        birthYear: { type: integer, nullable: true }
+        birthDate: { type: string, format: date, nullable: true }
+        birthplace: { type: string, nullable: true }
+        currentProvince: { type: string, nullable: true }
+        currentAddress: { type: string, nullable: true }
+        isDeceased: { type: boolean }
+        deathDate: { type: string, format: date, nullable: true }
+        burialPlace: { type: string, nullable: true }
+        avatarMediaId: { type: string, format: uuid, nullable: true, description: "Id ảnh trong media của module community; tải ảnh qua endpoint có kiểm tra quyền" }
+        note: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        userId: { type: string, format: uuid, nullable: true, description: "Tài khoản gắn với hồ sơ (chỉ đọc, SCRUM-117) để trang cá nhân lấy bài qua GET /posts?authorId=; null với trẻ dưới 16 tuổi bị giới hạn (BR-GEN-10)." }
+        canEdit: { type: boolean, description: "Người đang xem được sửa hồ sơ này theo BR-GEN-20 (chính chủ; quản trị chi với hồ sơ chưa gắn tài khoản; SYSTEM_ADMIN)." }
+        canManage: { type: boolean, description: "Người đang xem quản lý chi của hồ sơ (BR-GEN-14): được báo mất, khôi phục theo BR-GEN-21." }
+        canReportDeath: { type: boolean, description: "Người đang xem là con ruột có tài khoản của người còn sống này: được gửi báo mất chờ xác nhận (BR-GEN-24)." }
+        deathTime: { type: string, nullable: true, example: '14:30', description: "Giờ mất HH:mm (giờ địa phương), SCRUM-134." }
+    AccountReplacementInput:
+      type: object
+      required: [newUserId, reason]
+      properties:
+        newUserId: { type: string, format: uuid }
+        reason: { type: string, minLength: 1, maxLength: 255 }
+    AccountCandidate:
+      type: object
+      properties:
+        userId: { type: string, format: uuid }
+        fullName: { type: string }
+    AccountCandidateListResponse:
+      type: object
+      properties:
+        success: { type: boolean }
+        data: { type: array, items: { $ref: '#/components/schemas/AccountCandidate' } }
+    DeathReportInput:
+      type: object
+      required: [deathDate]
+      properties:
+        deathDate: { type: string, format: date }
+        deathTime: { type: string, nullable: true, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$' }
+        burialPlace: { type: string, nullable: true, maxLength: 255 }
+    DeathReport:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        personId: { type: string, format: uuid }
+        personName: { type: string }
+        reportedByName: { type: string, nullable: true }
+        deathDate: { type: string, format: date }
+        deathTime: { type: string, nullable: true }
+        burialPlace: { type: string, nullable: true }
+        status: { type: string, enum: [PENDING, CONFIRMED, EXPIRED] }
+        expiresAt: { type: string, format: date-time }
+        canConfirm: { type: boolean }
+        successorPersonId: { type: string, format: uuid, nullable: true }
+        successorName: { type: string, nullable: true, description: Gợi ý kế nhiệm khi người mất là trưởng họ/chi (BR-GEN-25) }
+        successorHasAccount: { type: boolean, description: Người được gợi ý đã có tài khoản chưa; chưa có thì giao diện gợi ý mời }
+    DeathReportResponse:
+      type: object
+      properties:
+        success: { type: boolean }
+        data: { allOf: [{ $ref: '#/components/schemas/DeathReport' }], nullable: true }
+    DeathInput:
+      type: object
+      required: [isDeceased]
+      description: BR-GEN-21. isDeceased=true bắt buộc deathDate; deathTime cần deathDate. isDeceased=false bỏ qua các trường còn lại.
+      properties:
+        isDeceased: { type: boolean }
+        deathDate: { type: string, format: date, nullable: true }
+        deathTime: { type: string, nullable: true, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$', example: '14:30' }
+        burialPlace: { type: string, nullable: true, maxLength: 255 }
+    PersonResponse:
+      type: object
+      properties:
+        success: { type: boolean }
+        data: { $ref: '#/components/schemas/Person' }
+    PersonListResponse:
+      type: object
+      properties:
+        success: { type: boolean }
+        data: { type: array, items: { $ref: '#/components/schemas/Person' } }
+        meta: { $ref: '#/components/schemas/Meta' }
+
+    ParentInput:
+      type: object
+      required: [parentId, parentRole]
+      properties:
+        parentId: { type: string, format: uuid }
+        parentRole: { type: string, enum: [FATHER, MOTHER] }
+        kind: { type: string, enum: [BIOLOGICAL, ADOPTED, STEP], default: BIOLOGICAL }
+    ParentChild:
+      type: object
+      properties:
+        parentId: { type: string, format: uuid }
+        childId: { type: string, format: uuid }
+        parentRole: { type: string, enum: [FATHER, MOTHER] }
+        kind: { type: string, enum: [BIOLOGICAL, ADOPTED, STEP] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    ParentChildResponse:
+      type: object
+      properties:
+        success: { type: boolean }
+        data: { $ref: '#/components/schemas/ParentChild' }
+
+    MarriageInput:
+      type: object
+      required: [person1Id, person2Id]
+      properties:
+        person1Id: { type: string, format: uuid }
+        person2Id: { type: string, format: uuid }
+        startDate: { type: string, format: date, nullable: true }
+    MarriageUpdate:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [MARRIED, DIVORCED, WIDOWED] }
+        startDate: { type: string, format: date, nullable: true }
+        endDate: { type: string, format: date, nullable: true }
+    Marriage:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        person1Id: { type: string, format: uuid }
+        person2Id: { type: string, format: uuid }
+        status: { type: string, enum: [MARRIED, DIVORCED, WIDOWED] }
+        startDate: { type: string, format: date, nullable: true }
+        endDate: { type: string, format: date, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    MarriageResponse:
+      type: object
+      properties:
+        success: { type: boolean }
+        data: { $ref: '#/components/schemas/Marriage' }
+
+    TreeNode:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        fullName: { type: string }
+        gender: { type: string, enum: [MALE, FEMALE, OTHER] }
+        birthYear: { type: integer, nullable: true }
+        isDeceased: { type: boolean }
+        hasMoreChildren: { type: boolean, description: "Còn nhánh chưa tải, dùng cho mở nhánh lazy-load" }
+        generation: { type: integer, nullable: true, description: "Thế hệ theo genealogy.md mục 6.8 (đời 1 là tổ). Null với trẻ dưới 16 tuổi khi người xem là MEMBER" }
+        avatarMediaId: { type: string, format: uuid, nullable: true, description: "Ảnh đại diện, tải qua GET /media/{id}/content. Null với trẻ dưới 16 tuổi khi người xem là MEMBER (BR-GEN-10)" }
+        deathYear: { type: integer, nullable: true, description: "Năm mất (SCRUM-136), null nếu còn sống hoặc chưa có ngày mất" }
+        divorced: { type: boolean, description: "Vợ/chồng ngoài tộc đã ly hôn (BR-GEN-28): khung mờ, nhãn Đã ly hôn" }
+        locked: { type: boolean, description: "Người xem không phải trưởng họ/chi, quản trị: không mở được hồ sơ, thông tin đã ẩn (BR-GEN-28)" }
+        leaderRole: { type: string, enum: [FAMILY_HEAD, BRANCH_HEAD], nullable: true, description: "Người còn sống là trưởng họ hoặc trưởng chi: theo vai trò tài khoản (BRANCH_ADMIN không gán chi là trưởng họ) hoặc theo dòng (BR-GEN-25, không cần tài khoản); để hiện huy hiệu trên cây (SCRUM-136, 142). Anh em trong mảng nodes xếp theo ngày sinh." }
+    TreeEdge:
+      type: object
+      properties:
+        id: { type: string }
+        source: { type: string, format: uuid }
+        target: { type: string, format: uuid }
+        type: { type: string, enum: [PARENT_CHILD, MARRIAGE] }
+        kind: { type: string, enum: [BIOLOGICAL, ADOPTED, STEP], nullable: true }
+        status: { type: string, enum: [MARRIED, DIVORCED, WIDOWED], nullable: true }
+    TreeResponse:
+      type: object
+      properties:
+        success: { type: boolean }
+        data:
+          type: object
+          properties:
+            rootId: { type: string, format: uuid }
+            nodes: { type: array, items: { $ref: '#/components/schemas/TreeNode' } }
+            edges: { type: array, items: { $ref: '#/components/schemas/TreeEdge' } }
+
+    RelationshipResponse:
+      type: object
+      properties:
+        success: { type: boolean }
+        data:
+          type: object
+          properties:
+            supported: { type: boolean }
+            relation: { type: string, nullable: true, description: 'Tên quan hệ tiếng Việt, ví dụ chú, bác, cháu' }
+            description: { type: string }
+            commonAncestorId: { type: string, format: uuid, nullable: true }
+            stepsFromA: { type: integer, nullable: true }
+            stepsFromB: { type: integer, nullable: true }
+            path:
+              type: array
+              items:
+                type: object
+                properties:
+                  id: { type: string, format: uuid }
+                  fullName: { type: string }
