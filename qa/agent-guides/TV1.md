@@ -1,4 +1,4 @@
-# Mission Brief — TV1 (QA Lead / Module 1: Auth, RBAC & Admin)
+# Mission Brief — TV1: Gia Huy 1 (QA Lead / Module 1: Auth, RBAC & Admin)
 
 > **Prompt nhanh để giao cho AI Agent:**
 > ```text

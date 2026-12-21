@@ -1,4 +1,4 @@
-# Mission Brief — TV3 (Module 3: Cộng đồng, Bình luận & Kiểm duyệt)
+# Mission Brief — TV3: Hiệp Nguyễn (Module 3: Cộng đồng, Bình luận & Kiểm duyệt)
 
 > **Prompt nhanh để giao cho AI Agent:**
 > ```text

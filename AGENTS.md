@@ -31,13 +31,13 @@ Tệp này được đọc tự động bởi các AI coding agent (Antigravity,
 ## 3. Hồ sơ nhiệm vụ theo từng thành viên (`TV1`–`TV5`)
 Khi người dùng cho biết họ là ai (VD: *"Tôi là TV2"* hoặc nêu mã ticket `TEST-16`), **hãy đọc ngay file hướng dẫn riêng của họ trước khi làm**:
 
-| Thành viên | Module phụ trách | File Mission Brief |
-| :--- | :--- | :--- |
-| **TV1** (QA Lead) | Auth, RBAC 4 vai trò, Admin & Báo cáo tổng | `qa/agent-guides/TV1.md` |
-| **TV2** | Gia phả, Cây gia phả & Tra cứu xưng hô | `qa/agent-guides/TV2.md` |
-| **TV3** | Cộng đồng, Bình luận & Kiểm duyệt | `qa/agent-guides/TV3.md` |
-| **TV4** | Sự kiện giỗ chạp, RSVP & Điểm danh | `qa/agent-guides/TV4.md` |
-| **TV5** | Di sản, Danh bạ, Dashboard & Performance | `qa/agent-guides/TV5.md` |
+| Thành viên | Họ tên (Jira) | Module phụ trách | File Mission Brief |
+| :--- | :--- | :--- | :--- |
+| **TV1** (QA Lead) | **Gia Huy 1** | Auth, RBAC 4 vai trò, Admin & Báo cáo tổng | `qa/agent-guides/TV1.md` |
+| **TV2** | **Nguyễn Minh Trí** | Gia phả, Cây gia phả & Tra cứu xưng hô | `qa/agent-guides/TV2.md` |
+| **TV3** | **Hiệp Nguyễn** | Cộng đồng, Bình luận & Kiểm duyệt | `qa/agent-guides/TV3.md` |
+| **TV4** | **Hoàng Nguyễn Vũ** | Sự kiện giỗ chạp, RSVP & Điểm danh | `qa/agent-guides/TV4.md` |
+| **TV5** | **Ngo Xuan Thang** | Di sản, Danh bạ, Dashboard & Performance | `qa/agent-guides/TV5.md` |
 
 Xem thêm bộ prompt mẫu theo từng tuần tại `qa/agent-guides/README.md`.
 

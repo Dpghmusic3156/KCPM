@@ -12,11 +12,11 @@ Thư mục này giúp mỗi thành viên chỉ cần **clone repo → mở bằn
    ```
 2. Mở thư mục `KCPM` bằng công cụ AI Agent của bạn (nhiều agent sẽ tự đọc file `AGENTS.md` và `CLAUDE.md` ngay khi mở).
 3. Xem bạn là thành viên nào trong nhóm:
-   - **TV1 (QA Lead):** `qa/agent-guides/TV1.md` — Auth, Phân quyền (RBAC), Admin & Báo cáo tổng
-   - **TV2:** `qa/agent-guides/TV2.md` — Gia phả, Cây gia phả & Tra cứu xưng hô
-   - **TV3:** `qa/agent-guides/TV3.md` — Cộng đồng, Bình luận & Kiểm duyệt
-   - **TV4:** `qa/agent-guides/TV4.md` — Sự kiện giỗ chạp, RSVP & Điểm danh
-   - **TV5:** `qa/agent-guides/TV5.md` — Di sản, Danh bạ, Dashboard & Performance
+   - **TV1 — Gia Huy 1 (QA Lead):** `qa/agent-guides/TV1.md` — Auth, Phân quyền (RBAC), Admin & Báo cáo tổng
+   - **TV2 — Nguyễn Minh Trí:** `qa/agent-guides/TV2.md` — Gia phả, Cây gia phả & Tra cứu xưng hô
+   - **TV3 — Hiệp Nguyễn:** `qa/agent-guides/TV3.md` — Cộng đồng, Bình luận & Kiểm duyệt
+   - **TV4 — Hoàng Nguyễn Vũ:** `qa/agent-guides/TV4.md` — Sự kiện giỗ chạp, RSVP & Điểm danh
+   - **TV5 — Ngo Xuan Thang:** `qa/agent-guides/TV5.md` — Di sản, Danh bạ, Dashboard & Performance
 
 ---
 

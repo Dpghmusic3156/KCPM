@@ -1,4 +1,4 @@
-# Mission Brief — TV4 (Module 4: Sự kiện giỗ chạp, RSVP & Điểm danh)
+# Mission Brief — TV4: Hoàng Nguyễn Vũ (Module 4: Sự kiện giỗ chạp, RSVP & Điểm danh)
 
 > **Prompt nhanh để giao cho AI Agent:**
 > ```text

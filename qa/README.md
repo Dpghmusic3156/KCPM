@@ -16,13 +16,13 @@ Thư mục `qa/` chứa toàn bộ tài liệu, kế hoạch, test case, Postman
 
 ## 2. Phân công 5 thành viên theo Module
 
-| Mã | Vai trò | Module phụ trách | Web Routes chính | OpenAPI Spec |
-| :--- | :--- | :--- | :--- | :--- |
-| **TV1** | QA Lead / Scrum Master | Auth, Phân quyền (RBAC 4 vai trò) & Admin | `/login`, `/register`, `/forgot-password`, `/join-family`, `/pending-approval`, `/join-requests`, `/family-roles`, `/profile`, `/admin/*` | `docs/04-api/openapi/auth.yaml` |
-| **TV2** | QA Engineer | Gia phả, Cây gia phả & Tra cứu xưng hô | `/families`, `/members`, `/persons`, `/tree`, `/relationship` | `docs/04-api/openapi/genealogy.yaml` |
-| **TV3** | QA Engineer | Cộng đồng, Bình luận & Kiểm duyệt nội dung | `/community`, `/kiem-duyet`, `/admin/kiem-duyet` | `docs/04-api/openapi/community-events.yaml` (Community) |
-| **TV4** | QA Engineer | Sự kiện giỗ chạp, RSVP & Điểm danh | `/events` | `docs/04-api/openapi/community-events.yaml` (Events) |
-| **TV5** | QA Engineer | Di sản, Danh bạ, Thống kê & Báo cáo | `/heritage/*`, `/directory`, `/search`, `/dashboard`, `/reports` | `docs/04-api/openapi/heritage-directory-dashboard.yaml` |
+| Mã | Thành viên (Jira) | Vai trò | Module phụ trách | Web Routes chính | OpenAPI Spec |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **TV1** | **Gia Huy 1** | QA Lead / Scrum Master | Auth, Phân quyền (RBAC 4 vai trò) & Admin | `/login`, `/register`, `/forgot-password`, `/join-family`, `/pending-approval`, `/join-requests`, `/family-roles`, `/profile`, `/admin/*` | `docs/04-api/openapi/auth.yaml` |
+| **TV2** | **Nguyễn Minh Trí** | QA Engineer | Gia phả, Cây gia phả & Tra cứu xưng hô | `/families`, `/members`, `/persons`, `/tree`, `/relationship` | `docs/04-api/openapi/genealogy.yaml` |
+| **TV3** | **Hiệp Nguyễn** | QA Engineer | Cộng đồng, Bình luận & Kiểm duyệt nội dung | `/community`, `/kiem-duyet`, `/admin/kiem-duyet` | `docs/04-api/openapi/community-events.yaml` (Community) |
+| **TV4** | **Hoàng Nguyễn Vũ** | QA Engineer | Sự kiện giỗ chạp, RSVP & Điểm danh | `/events` | `docs/04-api/openapi/community-events.yaml` (Events) |
+| **TV5** | **Ngo Xuan Thang** | QA Engineer | Di sản, Danh bạ, Thống kê & Báo cáo | `/heritage/*`, `/directory`, `/search`, `/dashboard`, `/reports` | `docs/04-api/openapi/heritage-directory-dashboard.yaml` |
 
 ---
 

@@ -1,4 +1,4 @@
-# Mission Brief — TV2 (Module 2: Gia phả, Cây gia phả & Tra cứu xưng hô)
+# Mission Brief — TV2: Nguyễn Minh Trí (Module 2: Gia phả, Cây gia phả & Tra cứu xưng hô)
 
 > **Prompt nhanh để giao cho AI Agent:**
 > ```text
