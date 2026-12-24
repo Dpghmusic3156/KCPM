@@ -3,8 +3,7 @@
 - **Ticket:** `TEST-13` | **Sprint:** 1 | **Phụ trách:** TV5 — Ngo Xuan Thang
 - **Epic:** `TEST-6` — Module 5: Di sản, Danh bạ & Báo cáo
 - **Tài liệu đối chiếu:** `docs/01-srs/use-cases/heritage-directory-dashboard.md`, `docs/04-api/openapi/heritage-directory-dashboard.yaml` (OpenAPI 3.0.3, version 1.2.0), `qa/agent-guides/TV5.md`, `qa/test-cases/M5_heritage-dashboard/README.md`
-- **Phạm vi file này:** checklist phạm vi kiểm thử cho `TEST-13`. Chưa gọi API, chưa mở giao diện, chưa chạy Docker. Mọi dòng thực thi bên dưới là **Not Run**. Không ghi Pass/Fail.
-
+- **Phạm vi file này:** checklist phạm vi kiểm thử cho `TEST-13`. Đã chạy Docker và mở giao diện để kiểm tra môi trường (xem mục 8). Chưa thực thi test case, không ghi Pass/Fail.
 ---
 
 ## 1. Màn hình Web phụ trách (`http://localhost:3000`)
@@ -169,25 +168,18 @@ Chỉ ghi khác nhau giữa hai tài liệu. Chưa đối chiếu mã nguồn v�
 
 ## 8. Checklist môi trường và giao diện
 
-Phiên phân tích `TEST-13` không chạy Docker, không cài phần mềm và không gọi `localhost`. Các mục dưới đây là **Not Run**.
+Kiểm tra ngày 24/12/2026. Seed gọi API thành công ở lần nạp trước; lần chạy này báo dữ liệu đã có.
 
-| Hạng mục | Điều kiện tài liệu yêu cầu | Trạng thái |
-| :--- | :--- | :--- |
-| File `.env` | Copy từ `.env.example`; điền `POSTGRES_PASSWORD` và `JWT_SECRET` (≥ 32 ký tự); không commit | Not Run. Lần tìm file chỉ thấy `.env.example` ở thư mục gốc, không thấy `.env` |
-| `GEMINI_API_KEY` | Được để trống | Not Run |
-| `SYSTEM_ADMIN` | `BOOTSTRAP_ADMIN_EMAIL` / `BOOTSTRAP_ADMIN_PASSWORD`; để trống thì bỏ qua tạo admin | Not Run |
-| Docker Compose | `docker compose --env-file .env up -d --build` | Not Run |
-| Seed demo | `docker\seed-demo.ps1` | Not Run |
-| Web | `http://localhost:3000` | Not Run |
-| API | `http://localhost:8080/api/v1` | Not Run |
-| Swagger | `http://localhost:8080/swagger-ui.html` | Not Run |
-| `/heritage` | Trang di sản mở được sau khi đăng nhập | Not Run |
-| `/heritage/photos` | Thư viện ảnh | Not Run |
-| `/heritage/documents` | Kho tài liệu | Not Run |
-| `/directory` | Danh bạ | Not Run |
-| `/search` | Tìm kiếm | Not Run |
-| `/dashboard` | `BRANCH_ADMIN` vào được; `MEMBER` bị chặn theo SRS | Not Run |
-| `/reports` | `BRANCH_ADMIN` vào được; `MEMBER` bị chặn theo SRS | Not Run |
-| Ảnh chụp gắn lên thẻ `TEST-13` | `TV5.md` yêu cầu ảnh app chạy được | Chưa có, vì app chưa được mở trong bước này |
-
-Route trong `docker-compose.yml` đã đọc lúc phân tích: web `3000:3000`, backend `8080:8080`. Đó là cấu hình file, không phải bằng chứng container đang chạy.
+| Hạng mục | Trạng thái |
+| :--- | :--- |
+| File `.env` | Đã tạo trên máy, không commit |
+| `GEMINI_API_KEY` | Để trống |
+| `SYSTEM_ADMIN` | Không cấu hình |
+| Docker Compose | Đã chạy; db và backend Healthy, frontend Started |
+| Seed demo | Đã chạy; dữ liệu demo đã có |
+| Web `http://localhost:3000` | Mở và đăng nhập được |
+| API `/api/v1`, | Swagger | Đã mở, có chụp ảnh; chưa gọi API |
+| `/heritage`, `/directory` | Đã mở, có chụp ảnh |
+| `/dashboard`, `/reports` | Đã mở bằng BRANCH_ADMIN, có chụp ảnh; chưa thử chặn MEMBER |
+| `/heritage/photos`, `/heritage/documents`, `/search` | Not Run |
+| Ảnh đính lên `TEST-13` | 6 ảnh |
