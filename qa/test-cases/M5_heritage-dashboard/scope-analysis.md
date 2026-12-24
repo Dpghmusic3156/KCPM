@@ -8,7 +8,7 @@
 
 ## 1. Màn hình Web phụ trách (`http://localhost:3000`)
 
-Nguồn route: `qa/agent-guides/TV5.md` và `qa/test-cases/M5_heritage-dashboard/README.md`. Trạng thái mở trang: **Not Run**.
+Nguồn route: `qa/agent-guides/TV5.md` và `qa/test-cases/M5_heritage-dashboard/README.md`. Trạng thái kiểm tra môi trường từng trang xem chi tiết ở **Mục 8**.
 
 - **Di sản:** `/heritage`, `/heritage/photos`, `/heritage/documents`
 - **Danh bạ & tìm kiếm:** `/directory`, `/search`
@@ -178,7 +178,7 @@ Kiểm tra ngày 24/12/2026. Seed gọi API thành công ở lần nạp trướ
 | Docker Compose | Đã chạy; db và backend Healthy, frontend Started |
 | Seed demo | Đã chạy; dữ liệu demo đã có |
 | Web `http://localhost:3000` | Mở và đăng nhập được |
-| API `/api/v1`, | Swagger | Đã mở, có chụp ảnh; chưa gọi API |
+| API `/api/v1` & Swagger | Đã mở, có chụp ảnh; chưa gọi API |
 | `/heritage`, `/directory` | Đã mở, có chụp ảnh |
 | `/dashboard`, `/reports` | Đã mở bằng BRANCH_ADMIN, có chụp ảnh; chưa thử chặn MEMBER |
 | `/heritage/photos`, `/heritage/documents`, `/search` | Not Run |
