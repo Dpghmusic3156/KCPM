@@ -65,15 +65,16 @@ Hãy giúp tôi chạy lại bộ Postman + Playwright của module tôi, tổng
 ```text
 Đọc AGENTS.md và qa/reports/weekly/MEMBER_NOTE_TEMPLATE.md.
 Tôi là TVx, vừa làm Sprint [số Sprint, VD: 1] (ticket TEST-xx).
-Hãy tổng hợp từ chính cuộc trò chuyện này, git log và các file tôi đã tạo để viết cho tôi file:
-qa/reports/weekly/sprint-[số Sprint]/TVx_note.md
-đúng đủ 5 mục trong template:
-1. Tỷ lệ hoàn thành & link PR/Jira
-2. Chi tiết tôi đã làm gì, test như thế nào (kết quả thật)
-3. Nhật ký dùng AI: tôi đã hỏi gì, AI đã response/đề xuất/test ra sao, tôi đã tự kiểm chứng/sửa lại điểm gì
-4. 1 test tiêu biểu sẵn sàng show ngay trong 30 giây khi thầy gọi (file nào, dòng nào, ảnh nào, lệnh chạy lại & câu trả lời 2 dòng)
-5. Kế hoạch dự định cho Sprint tuần sau
-Cuối cùng in luôn toàn bộ nội dung ra khung chat để tôi gửi cho nhóm trưởng TV1 ghép vào Weekly Report.
+1. Kéo code main mới nhất rồi tạo nhánh qa/TEST-xx-sprint[số]-note.
+2. Tổng hợp từ chính cuộc trò chuyện này, git log và các file tôi đã tạo để viết file:
+   qa/reports/weekly/sprint-[số Sprint]/TVx_note.md
+   đúng đủ 5 mục trong template:
+   - Tỷ lệ hoàn thành & link PR/Jira
+   - Chi tiết đã làm gì, test như thế nào (kết quả thật)
+   - Nhật ký dùng AI: đã hỏi gì, AI response/đề xuất/test ra sao, tôi đã tự kiểm chứng/sửa điểm gì
+   - 1 test tiêu biểu show nhanh 30 giây khi thầy gọi (file/dòng/ảnh/lệnh chạy lại & câu trả lời 2 dòng)
+   - Kế hoạch dự định cho Sprint tuần sau
+3. Commit với message "TEST-xx: Add Sprint [số] weekly note (TVx)", push lên GitHub và mở PR vào main (hoặc báo tôi bấm mở PR).
 ```
 
 ---
