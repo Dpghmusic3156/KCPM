@@ -112,5 +112,10 @@ qa/
 ├── performance/
 │   └── README.md                          # Hướng dẫn Performance Test (k6 / JMeter)
 └── reports/
-    └── TEMPLATE_test-summary-report.md    # Mẫu báo cáo tổng kết cuối môn (Tuần 5)
+    ├── TEMPLATE_test-summary-report.md    # Mẫu báo cáo tổng kết cuối môn (Tuần 5)
+    └── weekly/
+        ├── MEMBER_NOTE_TEMPLATE.md        # Mẫu note hàng tuần + Nhật ký AI + Quick Demo cho từng thành viên
+        └── sprint-1/
+            ├── TV1_note.md .. TV5_note.md # Note từng thành viên cuối mỗi Sprint
+            └── WEEKLY_REPORT_SPRINT_1_v1.0.md # Báo cáo tổng hợp tuần có phân biệt Version (v1.0, v1.1...)
 ```

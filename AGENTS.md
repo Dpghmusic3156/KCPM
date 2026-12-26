@@ -66,3 +66,8 @@ Xem thêm bộ prompt mẫu theo từng tuần tại `qa/agent-guides/README.md`
 - **Postman Collection (`qa/postman/M<x>_....postman_collection.json`):** Định dạng Postman Collection v2.1 chuẩn, dùng biến `{{baseUrl}}` và token theo vai trò từ `qa/postman/local.postman_environment.json`, có `pm.test(...)` kiểm tra HTTP status, envelope `{ success, data, error }`, trường dữ liệu và thời gian phản hồi.
 - **Playwright E2E (`qa/e2e/tests/M<x>_....spec.ts`):** TypeScript, dùng `@playwright/test`, trỏ `baseURL` về `http://localhost:3000`, dùng locator bền vững (`getByRole`, `getByLabel`, `getByPlaceholder`, `getByText`).
 - **Bằng chứng Jira:** Sau khi hoàn tất mỗi task, luôn nhắc thành viên tự mở thẻ `TEST-<số>` bằng **tài khoản Jira cá nhân**, kéo `In Progress` → `Done`, comment tóm tắt kết quả và đính kèm ảnh chụp màn hình / file report.
+- **Weekly Member Note (`qa/reports/weekly/sprint-<N>/TV<x>_note.md`):**
+  - Trước buổi học **Chiều Thứ 7 mỗi tuần**, khi thành viên yêu cầu *"xuất note báo cáo tuần / weekly note"*, AI Agent PHẢI tổng hợp dựa trên **chính phiên làm việc này + `git log` + file thật trong `qa/`** và xuất đúng mẫu `qa/reports/weekly/MEMBER_NOTE_TEMPLATE.md`.
+  - Bắt buộc ghi rõ: (1) tỷ lệ hoàn thành, (2) đã test thế nào, (3) **Nhật ký sử dụng AI (đã hỏi gì, AI response/test thế nào, thành viên đã tự kiểm chứng/chỉnh sửa gì)**, (4) **1 test tiêu biểu kèm đường dẫn mở nhanh để show ngay khi giảng viên gọi**, (5) kế hoạch Sprint tuần tới.
+  - Tuyệt đối không bịa phản hồi AI hay kết quả chạy test chưa từng thực hiện.
+  - Mỗi bản tổng hợp tuần (`qa/reports/weekly/sprint-<N>/WEEKLY_REPORT_SPRINT_<N>_v<X.Y>.md`) PHẢI có mã **Version** rõ ràng (`v1.0`, `v1.1`, `v2.0`...) kèm bảng Lịch sử phiên bản.

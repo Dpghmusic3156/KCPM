@@ -59,6 +59,23 @@ Tôi là TVx, đang làm Sprint 5 (ticket TEST-xx).
 Hãy giúp tôi chạy lại bộ Postman + Playwright của module tôi, tổng hợp chính xác số lượng Test Case (Pass/Fail/Not Run) và danh sách Bug của module tôi để gửi cho TV1 ghép vào qa/reports/test-summary-report.md.
 ```
 
+### Cuối mỗi tuần (Trước Chiều Thứ 7) — Xuất Note Báo Cáo Tuần & Nhật Ký AI (BẮT BUỘC)
+> **Mẹo quan trọng:** Hãy dán prompt này vào **ĐÚNG khung chat AI mà bạn vừa dùng để làm bài tuần này** để AI nhớ chính xác nó đã trả lời & hỗ trợ test những gì!
+
+```text
+Đọc AGENTS.md và qa/reports/weekly/MEMBER_NOTE_TEMPLATE.md.
+Tôi là TVx, vừa làm Sprint [số Sprint, VD: 1] (ticket TEST-xx).
+Hãy tổng hợp từ chính cuộc trò chuyện này, git log và các file tôi đã tạo để viết cho tôi file:
+qa/reports/weekly/sprint-[số Sprint]/TVx_note.md
+đúng đủ 5 mục trong template:
+1. Tỷ lệ hoàn thành & link PR/Jira
+2. Chi tiết tôi đã làm gì, test như thế nào (kết quả thật)
+3. Nhật ký dùng AI: tôi đã hỏi gì, AI đã response/đề xuất/test ra sao, tôi đã tự kiểm chứng/sửa lại điểm gì
+4. 1 test tiêu biểu sẵn sàng show ngay trong 30 giây khi thầy gọi (file nào, dòng nào, ảnh nào, lệnh chạy lại & câu trả lời 2 dòng)
+5. Kế hoạch dự định cho Sprint tuần sau
+Cuối cùng in luôn toàn bộ nội dung ra khung chat để tôi gửi cho nhóm trưởng TV1 ghép vào Weekly Report.
+```
+
 ---
 
 ## Mẹo dùng với ChatGPT / Claude bản Web (nếu không dùng Agent trên máy)
