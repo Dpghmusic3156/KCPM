@@ -1,21 +1,21 @@
 ﻿Test Case ID,Module,Feature / Route,Technique,Priority,Role,Preconditions,Test Steps,Test Data,Expected Result,Actual Result,Status,Bug ID (Jira),Tester
 TC-M5-001,M5_Heritage_Dashboard,Danh bạ (/directory),EP (Valid),High,MEMBER,Đã chạy seed-demo.ps1; đăng nhập ha@demo.familyconnect.vn,"1. Mở /directory
-2. Nhập từ khóa có dấu",keyword=Nguyễn,Chỉ hiện thành viên có họ tên chứa 'Nguyễn',,Not Run,,TV5
+2. Nhập từ khóa có dấu",keyword=Nguyễn,Chỉ hiện thành viên có họ tên chứa 'Nguyễn',"Tổng 24 thành viên (2 trang), các thẻ đã xem đều có 'Nguyễn'",Pass,,TV5
 TC-M5-002,M5_Heritage_Dashboard,Danh bạ (/directory),EP (Valid),Highest,MEMBER,Đã chạy seed-demo.ps1; đăng nhập ha@demo.familyconnect.vn,"1. Mở /directory
 2. Nhập từ khóa không dấu, chữ thường
-3. So với TC-M5-001",keyword=nguyen,Cùng tập kết quả như 'Nguyễn' (BR-DIR-01),,Not Run,,TV5
+3. So với TC-M5-001",keyword=nguyen,Cùng tập kết quả như 'Nguyễn' (BR-DIR-01),'nguyen' ra cùng kết quả như 'Nguyễn',Pass,,TV5
 TC-M5-003,M5_Heritage_Dashboard,Danh bạ (/directory),EP (Valid),High,MEMBER,Đã chạy seed-demo.ps1; đăng nhập ha@demo.familyconnect.vn,"1. Mở /directory
-2. Nhập tỉnh không dấu",Tỉnh/thành=ha noi,Ra thành viên đang ở Hà Nội; không có trẻ dưới 16 tuổi,,Not Run,,TV5
+2. Nhập tỉnh không dấu",Tỉnh/thành=ha noi,Ra thành viên đang ở Hà Nội; không có trẻ dưới 16 tuổi,"'ha noi' ra 14 thành viên đều ở Hà Nội, không có trẻ dưới 16",Pass,,TV5
 TC-M5-004,M5_Heritage_Dashboard,Danh bạ (/directory),EP (Valid),Medium,MEMBER,Đã chạy seed-demo.ps1; đăng nhập ha@demo.familyconnect.vn,"1. Mở /directory
-2. Lọc nghề nghiệp",Nghề nghiệp=giao vien,Ra người có nghề chứa 'Giáo viên'; không có trẻ dưới 16 tuổi,,Not Run,,TV5
+2. Lọc nghề nghiệp",Nghề nghiệp=giao vien,Ra người có nghề chứa 'Giáo viên'; không có trẻ dưới 16 tuổi,"'giao vien' ra 2 thành viên là giáo viên, đều là người lớn",Pass,,TV5
 TC-M5-005,M5_Heritage_Dashboard,Danh bạ (/directory),Decision Table,Medium,MEMBER,Đã chạy seed-demo.ps1; đăng nhập ha@demo.familyconnect.vn,"1. Mở /directory
-2. Nhập đồng thời từ khóa và tỉnh",keyword=Nguyen; Tỉnh/thành=Ha Noi,Chỉ ra người thỏa cả hai điều kiện,,Not Run,,TV5
+2. Nhập đồng thời từ khóa và tỉnh",keyword=Nguyen; Tỉnh/thành=Ha Noi,Chỉ ra người thỏa cả hai điều kiện,'Nguyen' + 'ha noi' ra đúng 5 người thỏa cả hai,Pass,,TV5
 TC-M5-006,M5_Heritage_Dashboard,Danh bạ (/directory),Error Guessing,Medium,MEMBER,Đã chạy seed-demo.ps1; đăng nhập ha@demo.familyconnect.vn,"1. Mở /directory
-2. Nhập lần lượt từng ký tự đặc biệt vào từ khóa",%  |  _  |  ',"Coi là ký tự thường (không trả toàn bộ danh bạ), không lỗi 500",,Not Run,,TV5
+2. Nhập lần lượt từng ký tự đặc biệt vào từ khóa",%  |  _  |  ',"Coi là ký tự thường (không trả toàn bộ danh bạ), không lỗi 500","%, _, ' đều báo không tìm thấy, không lỗi",Pass,,TV5
 TC-M5-007,M5_Heritage_Dashboard,Danh bạ (/directory),BVA,Low,MEMBER,Đã chạy seed-demo.ps1; đăng nhập ha@demo.familyconnect.vn,"1. Mở Swagger, Authorize bằng token MEMBER
 2. Gọi GET /directory/members với size=100 rồi size=101",size=100; size=101,size=100 trả 200; size=101 trả 400 VALID_001,,Not Run,,TV5
 TC-M5-008,M5_Heritage_Dashboard,Danh bạ - riêng tư trẻ em,Decision Table,High,MEMBER,Đã chạy seed-demo.ps1; đăng nhập ha@demo.familyconnect.vn,"1. Mở /directory
-2. Tìm một thành viên dưới 16 tuổi",Trẻ trong dữ liệu seed,"Chỉ thấy họ tên, quan hệ, năm sinh; không có liên hệ, nơi làm việc, trường học",,Not Run,,TV5
+2. Tìm một thành viên dưới 16 tuổi",Trẻ trong dữ liệu seed,"Chỉ thấy họ tên, quan hệ, năm sinh; không có liên hệ, nơi làm việc, trường học","MEMBER thấy trẻ em trong danh bạ chỉ có họ tên, quan hệ, năm sinh",Pass,,TV5
 TC-M5-009,M5_Heritage_Dashboard,Hồ sơ nghề nghiệp (BR-DIR-03),Decision Table,Highest,BRANCH_ADMIN,Đã chạy seed-demo.ps1; đăng nhập phuc@demo.familyconnect.vn,"1. Đăng nhập phuc
 2. Trên Swagger gọi PUT /directory/members/{personId}/profession-profile cho người đã có tài khoản (không phải phuc, không phải con dưới 16 tuổi)
 3. Trả lại dữ liệu cũ nếu ghi được",personId của ha; jobTitle=Test TV5,403 PERM_001 theo SRS BR-DIR-03 (mô tả OpenAPI không nêu cấm: điểm lệch 1),,Not Run,,TV5
@@ -23,9 +23,9 @@ TC-M5-010,M5_Heritage_Dashboard,Di sản - tài liệu (/heritage/documents),EP 
 2. Mở lại chi tiết và bấm Tải xuống",PDF dưới 10 MB; danh mục=Gia phả,Lưu thành công; tệp tải về mở được,,Not Run,,TV5
 TC-M5-011,M5_Heritage_Dashboard,Di sản - tài liệu (/heritage/documents),BVA,Medium,BRANCH_ADMIN,Đã chạy seed-demo.ps1; đăng nhập phuc@demo.familyconnect.vn,1. Thêm tài liệu với tệp PDF lớn hơn 10 MB,PDF khoảng 11 MB,"Bị từ chối (FILE_001), có thông báo, không tạo tài liệu",,Not Run,,TV5
 TC-M5-012,M5_Heritage_Dashboard,Di sản - tài liệu (RBAC),Decision Table,High,MEMBER,Đã chạy seed-demo.ps1; đăng nhập ha@demo.familyconnect.vn,"1. Đăng nhập ha
-2. Mở /heritage/documents/new",role=MEMBER,Báo không có quyền thêm tài liệu,,Not Run,,TV5
+2. Mở /heritage/documents/new",role=MEMBER,Báo không có quyền thêm tài liệu,ha mở /heritage/documents/new bị báo không có quyền,Pass,,TV5
 TC-M5-013,M5_Heritage_Dashboard,Di sản - câu chuyện (/heritage/stories/new),EP (Valid/Invalid),High,MEMBER,Đã chạy seed-demo.ps1; đăng nhập ha@demo.familyconnect.vn,"1. Đăng câu chuyện hợp lệ
-2. Đăng câu chuyện bỏ trống nội dung",tiêu đề=Test TV5,Bài hợp lệ được lưu; bài trống bị chặn,,Not Run,,TV5
+2. Đăng câu chuyện bỏ trống nội dung",tiêu đề=Test TV5,Bài hợp lệ được lưu; bài trống bị chặn,Bài hợp lệ được lưu; bỏ trống nội dung bị chặn,Pass,,TV5
 TC-M5-014,M5_Heritage_Dashboard,Di sản - thư viện ảnh (/heritage/photos),EP (Invalid),Medium,MEMBER,Đã chạy seed-demo.ps1; đăng nhập ha@demo.familyconnect.vn,"1. Tải một ảnh JPG hợp lệ
 2. Thử tải tệp GIF",JPG dưới 5 MB; GIF,JPG hiện trong thư viện; GIF bị từ chối (FILE_002),,Not Run,,TV5
 TC-M5-015,M5_Heritage_Dashboard,Di sản - người tiêu biểu (/heritage/outstanding-members),Error Guessing,Medium,BRANCH_ADMIN,Đã chạy seed-demo.ps1; đăng nhập phuc@demo.familyconnect.vn,"1. Thêm một thành viên
@@ -33,17 +33,17 @@ TC-M5-015,M5_Heritage_Dashboard,Di sản - người tiêu biểu (/heritage/outs
 TC-M5-016,M5_Heritage_Dashboard,Ảnh theo mediaId,Error Guessing,Low,MEMBER,Đã chạy seed-demo.ps1; đăng nhập ha@demo.familyconnect.vn,"1. Lấy mediaId của một ảnh từ GET /heritage/photos
 2. Trên Swagger gọi GET /heritage/photos?mediaId=... (nếu Swagger không có ô thì dùng Postman)",mediaId hợp lệ,Theo SRS UC-HER-03: chỉ trả đúng ảnh đó (OpenAPI không khai báo tham số: điểm lệch 2),,Not Run,,TV5
 TC-M5-017,M5_Heritage_Dashboard,Dashboard (/dashboard),EP (Valid),High,BRANCH_ADMIN,Đã chạy seed-demo.ps1; đăng nhập phuc@demo.familyconnect.vn,"1. Đăng nhập phuc
-2. Mở /dashboard, chọn Toàn gia đình nếu có",role=BRANCH_ADMIN,Hiện số liệu; tổng thành viên khớp dữ liệu seed trong phạm vi được xem,,Not Run,,TV5
+2. Mở /dashboard, chọn Toàn gia đình nếu có",role=BRANCH_ADMIN,Hiện số liệu; tổng thành viên khớp dữ liệu seed trong phạm vi được xem,"Tổng 53 thành viên, 5 đời",Pass,,TV5
 TC-M5-018,M5_Heritage_Dashboard,Dashboard & Reports (RBAC),Decision Table,Highest,MEMBER,Đã chạy seed-demo.ps1; đăng nhập ha@demo.familyconnect.vn,"1. Đăng nhập ha
 2. Mở /dashboard và /reports
-3. Trên Swagger gọi GET /dashboard/statistics bằng token MEMBER",role=MEMBER,UI báo không có quyền; API trả 403 PERM_001,,Not Run,,TV5
+3. Trên Swagger gọi GET /dashboard/statistics bằng token MEMBER",role=MEMBER,UI báo không có quyền; API trả 403 PERM_001,UI /dashboard và /reports đã chặn MEMBER; chưa gọi API,Not Run,,TV5
 TC-M5-019,M5_Heritage_Dashboard,Dashboard & Reports (RBAC),EP (Invalid),High,GUEST,Đã chạy seed-demo.ps1,"1. Trên Swagger không Authorize
 2. Gọi GET /dashboard/statistics",Không có token,401 AUTH_002,,Not Run,,TV5
 TC-M5-020,M5_Heritage_Dashboard,Xuất CSV (/dashboard),Error Guessing,Highest,BRANCH_ADMIN,Đã chạy seed-demo.ps1; đăng nhập phuc@demo.familyconnect.vn,"1. Bấm Xuất CSV thành viên
 2. Mở file bằng Excel
-3. Đếm số dòng, xem dòng trẻ dưới 16 tuổi",Toàn gia đình,"File .csv có dữ liệu, tiếng Việt đúng dấu, số dòng khớp tổng thành viên; trẻ dưới 16 chỉ có id, fullName, birthYear, relationship",,Not Run,,TV5
+3. Đếm số dòng, xem dòng trẻ dưới 16 tuổi",Toàn gia đình,"File .csv có dữ liệu, tiếng Việt đúng dấu, số dòng khớp tổng thành viên; trẻ dưới 16 chỉ có id, fullName, birthYear, relationship","53 dòng dữ liệu, tiếng Việt đúng dấu; các dòng trẻ em đã xem để trống cột ngoài id, fullName, birthYear, relationship",Pass,,TV5
 TC-M5-021,M5_Heritage_Dashboard,Xuất PDF (/reports),EP (Valid),High,BRANCH_ADMIN,Đã chạy seed-demo.ps1; đăng nhập phuc@demo.familyconnect.vn,"1. Chọn từng loại: Gia phả, Hoạt động cộng đồng, Sự kiện
-2. Tải PDF và mở file",Khoảng 30 ngày,"Cả 3 file mở được, đúng font tiếng Việt, có tiêu đề, ngày tạo, người tạo, số trang",,Not Run,,TV5
+2. Tải PDF và mở file",Khoảng 30 ngày,"Cả 3 file mở được, đúng font tiếng Việt, có tiêu đề, ngày tạo, người tạo, số trang","3 PDF mở được, đúng font, có tiêu đề, ngày tạo, người tạo; báo cáo gia phả có số trang. Lỗi trình bày tiêu đề mục: TEST-44",Pass,TEST-44,TV5
 TC-M5-022,M5_Heritage_Dashboard,Xuất PDF (/reports),BVA,Medium,BRANCH_ADMIN,Đã chạy seed-demo.ps1; đăng nhập phuc@demo.familyconnect.vn,1. Trên Swagger gọi GET /dashboard/reports/GENEALOGY/pdf với khoảng 366 ngày rồi 367 ngày (tính cả hai mốc),2026-01-01..2027-01-01; 2026-01-01..2027-01-02,366 ngày trả 200; 367 ngày trả 400 VALID_001,,Not Run,,TV5
 TC-M5-023,M5_Heritage_Dashboard,Dashboard (RBAC SYSTEM_ADMIN),Decision Table,Medium,SYSTEM_ADMIN,Đã cấu hình BOOTSTRAP_ADMIN_EMAIL/PASSWORD trong .env và đăng nhập được,"1. Đăng nhập SYSTEM_ADMIN
 2. Gọi GET /dashboard/statistics trên Swagger, không truyền familyId
