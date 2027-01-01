@@ -8,13 +8,13 @@
 ---
 
 ## 1. Tiến độ & Tỷ lệ hoàn thành cá nhân
-- **Tỷ lệ hoàn thành:** `2/2` thẻ đã làm xong, đang chờ duyệt | Story Points: `8/8`
+- **Tỷ lệ hoàn thành:** `2/2` thẻ (**100%**) | Story Points: `8/8` (**100%**)
 - **Chi tiết thẻ Jira:**
 
 | Mã Jira | Công việc | Trạng thái | Link PR | File đầu ra |
 | :--- | :--- | :---: | :--- | :--- |
-| [`TEST-22`](https://giahuy552345.atlassian.net/browse/TEST-22) | Thiết kế 23 test case black-box Module 5 | `In Review` | [PR #12](https://github.com/Dpghmusic3156/KCPM/pull/12) | `M5_heritage-dashboard_test-cases.csv` |
-| [`TEST-23`](https://giahuy552345.atlassian.net/browse/TEST-23) | Chạy manual test và log bug | `In Review` | [PR #17](https://github.com/Dpghmusic3156/KCPM/pull/17) | CSV đã cập nhật, bug `TEST-44` |
+| [`TEST-22`](https://giahuy552345.atlassian.net/browse/TEST-22) | Thiết kế 23 test case black-box Module 5 | `Done` | [PR #12](https://github.com/Dpghmusic3156/KCPM/pull/12) | `M5_heritage-dashboard_test-cases.csv` |
+| [`TEST-23`](https://giahuy552345.atlassian.net/browse/TEST-23) | Chạy manual test và log bug | `Done` | [PR #17](https://github.com/Dpghmusic3156/KCPM/pull/17) | CSV đã cập nhật, bug `TEST-44` |
 
 ---
 
@@ -49,5 +49,5 @@
 ---
 
 ## 5. Dự định Sprint tuần tiếp theo (Sprint 3)
-- **Mã Jira:** `TEST-29` (5 pts)
+- **Mã Jira:** [`TEST-28`](https://giahuy552345.atlassian.net/browse/TEST-28) (5 pts)
 - **Kế hoạch:** viết Postman collection cho API Di sản, Danh bạ, Dashboard (gồm 400, 401, 403, 404 và export CSV/PDF), lưu tại `qa/postman/`.
