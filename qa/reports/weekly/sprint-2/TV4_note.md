@@ -53,6 +53,7 @@
   - **Đổi kỳ vọng của TC-EVT-006:** AI ban đầu ghi là được tạo sự kiện trong quá khứ vì SRS không cấm. Em cho rằng đây là Bug nên yêu cầu sửa; kết quả chạy là Fail và đã log `TEST-48`.
   - Yêu cầu AI ghi rõ nhật ký và lý do trước khi cho mở PR `TEST-20`.
   - Đối chiếu ảnh bằng chứng với Test Case, phát hiện cách đặt tên dễ nhầm (sự kiện `023` dùng cho TC-EVT-024) và hỏi lại trước khi log Bug.
+  - Tự đăng nhập Phúc và Hà trên web để xem lại 3 lỗi AI báo (TC-EVT-006, 024, 025).
   - Tự tạo 3 Bug trên Jira.
 
 ---
