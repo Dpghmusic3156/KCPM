@@ -8,14 +8,14 @@
 ---
 
 ## 1. Tiến độ & Tỷ lệ hoàn thành cá nhân
-- **Tỷ lệ hoàn thành:** `1/2` thẻ Done (**50%**), thẻ còn lại đang chờ review | Story Points: `5/8`
+- **Tỷ lệ hoàn thành:** `2/2` thẻ (**100%**) | Story Points: `8/8` (**100%**)
 - **Bug đã log:** 3 (`TEST-47`, `TEST-48`, `TEST-49`)
 - **Chi tiết thẻ Jira:**
 
 | Mã Jira | Công việc | Trạng thái | Link PR / Commit | File đầu ra |
 | :--- | :--- | :---: | :--- | :--- |
 | [`TEST-20`](https://giahuy552345.atlassian.net/browse/TEST-20) | Thiết kế 30 Test Case Black-box Module Sự kiện | `Done` | [PR #19](https://github.com/Dpghmusic3156/KCPM/pull/19) (merged `63aa3fa`), commit `a29acd1` | `qa/test-cases/M4_events/M4_events_test-cases.csv`, `test-design-log.md` |
-| [`TEST-21`](https://giahuy552345.atlassian.net/browse/TEST-21) | Chạy Manual Test & log Bug | `In Review` | [PR #22](https://github.com/Dpghmusic3156/KCPM/pull/22) | CSV đã có kết quả, `test-execution-sprint2.md`, `bug-reports-sprint2.md` |
+| [`TEST-21`](https://giahuy552345.atlassian.net/browse/TEST-21) | Chạy Manual Test & log Bug | `Done` | [PR #22](https://github.com/Dpghmusic3156/KCPM/pull/22) | CSV đã có kết quả, `test-execution-sprint2.md`, `bug-reports-sprint2.md` |
 
 ---
 
