@@ -100,14 +100,14 @@ TC-EVT-025,M4_Attendance,Điểm danh trước khi sự kiện bắt đầu (/ev
 TC-EVT-026,M4_Media,Tải ảnh đúng định dạng (/events - POST /events/{id}/media),EP (Valid),High,MEMBER,"1 sự kiện toàn họ do Phúc tạo, chưa có ảnh; có sẵn 3 ảnh thật nhỏ hơn 5 MB","1. Đăng nhập Hà, xem mục Ảnh sự kiện
 2. Tải lên lần lượt 3 ảnh
 3. Tải lại trang (F5)
-4. Đăng nhập Minh (Chi 1), xem ảnh của sự kiện","anh1.jpg, anh2.png, anh3.webp","Ban đầu hiện 'Chưa có ảnh sự kiện.'; mỗi lần tải trả HTTP 201, ảnh hiện ngay không cần F5; sau F5 còn đủ 3 ảnh; Minh xem được cả 3 (UC-EVT-04, BR-COM-08)",,Not Run,,TV4
+4. Đăng nhập Minh (Chi 1), xem ảnh của sự kiện","anh1.jpg, anh2.png, anh3.webp","Ban đầu hiện 'Chưa có ảnh sự kiện.'; mỗi lần tải trả HTTP 201, ảnh hiện ngay không cần F5; sau F5 còn đủ 3 ảnh; Minh xem được cả 3 (UC-EVT-04, BR-COM-08)","API: 3/3 trả 201. Web: ảnh jpg, png, webp hiện ngay, còn sau khi tải lại trang; Minh xem được cả 3",Pass,,TV4
 TC-EVT-027,M4_Media,Tải tệp sai định dạng (/events - POST /events/{id}/media),EP (Invalid),High,MEMBER,"1 sự kiện tương lai; có tệp PDF, GIF và 1 tệp văn bản được đổi đuôi thành .jpg","1. Trên web chọn tệp PDF (trong hộp chọn tệp đổi bộ lọc sang All files), nhấn Tải ảnh lên
 2. Làm tương tự với tệp GIF
 3. Làm tương tự với tệp văn bản đổi đuôi .jpg
-4. Lặp lại bằng POST /api/v1/events/{id}/media trên Swagger",tailieu.pdf; anh.gif; gia.jpg (nội dung là văn bản),"Web báo lỗi, không thêm ảnh; API trả HTTP 415 FILE_002 cho cả 3 tệp, kể cả tệp giả đuôi .jpg (BR-COM-08)",,Not Run,,TV4
+4. Lặp lại bằng POST /api/v1/events/{id}/media trên Swagger",tailieu.pdf; anh.gif; gia.jpg (nội dung là văn bản),"Web báo lỗi, không thêm ảnh; API trả HTTP 415 FILE_002 cho cả 3 tệp, kể cả tệp giả đuôi .jpg (BR-COM-08)","Web báo 'Không tải ảnh lên được.' với cả 3 tệp, không thêm ảnh; API: 3/3 trả 415 FILE_002",Pass,,TV4
 TC-EVT-028,M4_Media,Dung lượng ảnh quanh mốc 5 MB (/events - POST /events/{id}/media),BVA (Valid/Invalid),High,MEMBER,1 sự kiện tương lai; có ảnh JPG đúng 5.242.880 byte và ảnh JPG 5.242.881 byte,"1. Trên web tải ảnh đúng 5 MB
 2. Trên web chọn ảnh 5 MB + 1 byte
-3. Gửi ảnh 5 MB + 1 byte bằng POST /api/v1/events/{id}/media trên Swagger",5.242.880 byte; 5.242.881 byte (tạo bằng cách thêm byte 0 vào cuối 1 ảnh JPG thật),"Bước 1: HTTP 201, ảnh hiển thị. Bước 2: báo 'Ảnh vượt quá 5 MB.', nút Tải ảnh lên bị khóa. Bước 3: HTTP 413 FILE_001 (BR-COM-08)",,Not Run,,TV4
+3. Gửi ảnh 5 MB + 1 byte bằng POST /api/v1/events/{id}/media trên Swagger",5.242.880 byte; 5.242.881 byte (tạo bằng cách thêm byte 0 vào cuối 1 ảnh JPG thật),"Bước 1: HTTP 201, ảnh hiển thị. Bước 2: báo 'Ảnh vượt quá 5 MB.', nút Tải ảnh lên bị khóa. Bước 3: HTTP 413 FILE_001 (BR-COM-08)","Đúng 5.242.880 byte: tải được trên web, API 201. 5.242.881 byte: web báo 'Ảnh vượt quá 5 MB.' và khóa nút; API 413 FILE_001",Pass,,TV4
 TC-EVT-029,M4_Reminder,"Nhắc trước 24 giờ, đúng người nhận (chuông Thông báo - GET /notifications)",BVA (Valid/Invalid),High,MEMBER / BRANCH_ADMIN,Backend chạy liên tục trong lúc test. Phúc tạo sự kiện toàn họ bắt đầu sau 24 giờ 10 phút,"1. Hà chọn Tham dự, Lan chọn Có thể, Khoa chọn Không tham dự, Minh không phản hồi
 2. Trước mốc 24 giờ: xem chuông Thông báo của cả 4 người
 3. Sau mốc 24 giờ khoảng 2 phút: tải lại trang, xem lại chuông của cả 4 người",start=hiện tại + 24 giờ 10 phút; ha/lan/khoa/minh@demo.familyconnect.vn,"Trước mốc: không ai có nhắc của sự kiện này. Sau mốc: Hà và Lan mỗi người có đúng 1 thông báo nhắc đúng tên sự kiện (type=EVENT_REMINDER_24H); Khoa và Minh không có (UC-EVT-05, BR-EVT-05)",,Not Run,,TV4
