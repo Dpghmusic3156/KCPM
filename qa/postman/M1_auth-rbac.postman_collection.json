@@ -1,0 +1,3843 @@
+{
+  "info": {
+    "_postman_id": "b2c3d4e5-2222-4000-8000-000000000001",
+    "name": "FamilyConnect — M1 Auth, RBAC & Admin (TV1)",
+    "description": "Postman Collection v2.1 cho Main Flow 1: Phân quyền, Xác thực & Quản trị hệ thống (docs/04-api/openapi/auth.yaml).\nPhụ trách: TV1 — Đặng Phạm Gia Huy (KCPM · TEST-24).\nChạy từ đầu đến cuối tự động (Collection Runner / Newman) với Environment: qa/postman/local.postman_environment.json.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{bearerToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api/v1"
+    },
+    {
+      "key": "bearerToken",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01. Auth Setup (Login 5 Roles)",
+      "description": "Đăng nhập lấy token cho 5 vai trò/ngữ cảnh mẫu để dùng chung cho các bước tiếp theo.",
+      "item": [
+        {
+          "name": "Login SYSTEM_ADMIN (admin@demo)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "UC-AUTH-02: Đăng nhập quản trị viên hệ thống, tự lưu adminToken & bearerToken.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - SYSTEM_ADMIN",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ]
+                },
+                "description": "UC-AUTH-02: Đăng nhập quản trị viên hệ thống, tự lưu adminToken & bearerToken.",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"accessToken\": \"<jwt>\",\n    \"refreshToken\": \"<refresh_token>\",\n    \"tokenType\": \"Bearer\",\n    \"expiresIn\": 900,\n    \"user\": {\n      \"email\": \"admin@demo.familyconnect.vn\",\n      \"roles\": [\n        \"MEMBER\",\n        \"SYSTEM_ADMIN\"\n      ],\n      \"status\": \"ACTIVE\"\n    },\n    \"membership\": {\n      \"status\": \"NONE\",\n      \"canCreateFamily\": true\n    }\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response follows standard success envelope\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", true);",
+                  "    pm.expect(j).to.have.property(\"data\");",
+                  "});",
+                  "pm.test(\"Response time < 1500ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1500); });",
+                  "const d = pm.response.json().data;",
+                  "pm.environment.set(\"adminToken\", d.accessToken);",
+                  "pm.environment.set(\"bearerToken\", d.accessToken);",
+                  "pm.environment.set(\"adminUserId\", d.user.id);",
+                  "pm.test(\"Has SYSTEM_ADMIN role\", () => pm.expect(d.user.roles).to.include(\"SYSTEM_ADMIN\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Head of Family (phuc@demo - BRANCH_ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "UC-AUTH-02: Đăng nhập Trưởng họ Nguyễn (BRANCH_ADMIN không gán chi).",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{phucEmail}}\",\n  \"password\": \"{{demoPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response follows standard success envelope\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", true);",
+                  "    pm.expect(j).to.have.property(\"data\");",
+                  "});",
+                  "pm.test(\"Response time < 1500ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1500); });",
+                  "const d = pm.response.json().data;",
+                  "pm.environment.set(\"branchAdminToken\", d.accessToken);",
+                  "pm.environment.set(\"phucUserId\", d.user.id);",
+                  "pm.test(\"Membership is APPROVED BRANCH_ADMIN head\", () => {",
+                  "    pm.expect(d.membership.status).to.eql(\"APPROVED\");",
+                  "    pm.expect(d.membership.role).to.eql(\"BRANCH_ADMIN\");",
+                  "    pm.expect(d.membership.branchId).to.eql(null);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Branch Admin Chi 3 (hung@demo)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "UC-AUTH-02: Đăng nhập Trưởng Chi 3 (BRANCH_ADMIN có gán chi).",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{hungEmail}}\",\n  \"password\": \"{{demoPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response follows standard success envelope\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", true);",
+                  "    pm.expect(j).to.have.property(\"data\");",
+                  "});",
+                  "pm.test(\"Response time < 1500ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1500); });",
+                  "const d = pm.response.json().data;",
+                  "pm.environment.set(\"hungToken\", d.accessToken);",
+                  "pm.environment.set(\"hungUserId\", d.user.id);",
+                  "pm.test(\"Membership is BRANCH_ADMIN Chi 3\", () => {",
+                  "    pm.expect(d.membership.role).to.eql(\"BRANCH_ADMIN\");",
+                  "    pm.expect(d.membership.branchId).to.eql(pm.environment.get(\"chi3Id\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Verified MEMBER (ha@demo)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "UC-AUTH-02: Đăng nhập thành viên đã xác minh (MEMBER - APPROVED).",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{haEmail}}\",\n  \"password\": \"{{demoPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response follows standard success envelope\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", true);",
+                  "    pm.expect(j).to.have.property(\"data\");",
+                  "});",
+                  "pm.test(\"Response time < 1500ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1500); });",
+                  "const d = pm.response.json().data;",
+                  "pm.environment.set(\"memberToken\", d.accessToken);",
+                  "pm.environment.set(\"haUserId\", d.user.id);",
+                  "pm.test(\"Membership is APPROVED MEMBER\", () => {",
+                  "    pm.expect(d.membership.status).to.eql(\"APPROVED\");",
+                  "    pm.expect(d.membership.role).to.eql(\"MEMBER\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Pending User (tu@demo - PENDING)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "UC-AUTH-02: Đăng nhập thành viên chưa xác minh (PENDING).",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{tuEmail}}\",\n  \"password\": \"{{demoPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response follows standard success envelope\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", true);",
+                  "    pm.expect(j).to.have.property(\"data\");",
+                  "});",
+                  "pm.test(\"Response time < 1500ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1500); });",
+                  "const d = pm.response.json().data;",
+                  "pm.environment.set(\"pendingToken\", d.accessToken);",
+                  "pm.environment.set(\"tuUserId\", d.user.id);",
+                  "pm.environment.set(\"tuJoinRequestId\", d.membership.joinRequestId);",
+                  "pm.test(\"Membership is PENDING\", () => pm.expect(d.membership.status).to.eql(\"PENDING\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02. Auth (UC-AUTH-01 -> 04, UC-AUTH-15)",
+      "description": "Đăng ký, kiểm tra biên mật khẩu/trùng email, xoay vòng refresh token, đăng xuất, đổi mật khẩu và đặt lại mật khẩu bằng mã 1 lần.",
+      "item": [
+        {
+          "name": "POST /users - Register valid (trim & lowercase email, 201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            },
+            "description": "TC-AUTH-001 (FRQ1): Email tự cắt khoảng trắng + chuyển chữ thường, không trả password_hash.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{testEmailRaw}}\",\n  \"password\": \"Matkhau8\",\n  \"fullName\": \"Nguyễn Văn Postman\",\n  \"phone\": \"0901234567\",\n  \"dateOfBirth\": \"2000-05-12\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/users",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users"
+                  ]
+                },
+                "description": "TC-AUTH-001 (FRQ1): Email tự cắt khoảng trắng + chuyển chữ thường, không trả password_hash.",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{testEmailRaw}}\",\n  \"password\": \"Matkhau8\",\n  \"fullName\": \"Nguyễn Văn Postman\",\n  \"phone\": \"0901234567\",\n  \"dateOfBirth\": \"2000-05-12\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"00000000-0000-4000-8000-000000000001\",\n    \"email\": \"qa.pm.1798874000000@demo.vn\",\n    \"fullName\": \"Nguyễn Văn Postman\",\n    \"phone\": \"0901234567\",\n    \"dateOfBirth\": \"2000-05-12\",\n    \"roles\": [\n      \"MEMBER\"\n    ],\n    \"status\": \"ACTIVE\"\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ts = Date.now();",
+                  "pm.environment.set(\"testEmail\", `qa.pm.${ts}@demo.vn`);",
+                  "pm.environment.set(\"testEmailRaw\", `  QA.PM.${ts}@Demo.VN `);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Response follows standard success envelope\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", true);",
+                  "    pm.expect(j).to.have.property(\"data\");",
+                  "});",
+                  "pm.test(\"Response time < 1500ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1500); });",
+                  "const d = pm.response.json().data;",
+                  "pm.environment.set(\"testUserId\", d.id);",
+                  "pm.test(\"Email trimmed & lowercased, ACTIVE MEMBER, no passwordHash\", () => {",
+                  "    pm.expect(d.email).to.eql(pm.environment.get(\"testEmail\"));",
+                  "    pm.expect(d.status).to.eql(\"ACTIVE\");",
+                  "    pm.expect(d.roles).to.include(\"MEMBER\");",
+                  "    pm.expect(pm.response.text()).to.not.include(\"passwordHash\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /users - [Negative] Password 7 chars (< 8 -> 400 VALID_001)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            },
+            "description": "TC-AUTH-002 (FRQ1): BVA dưới biên mật khẩu 7 ký tự.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"bva.pw7.{{$timestamp}}@demo.vn\",\n  \"password\": \"Abc1234\",\n  \"fullName\": \"Test Pw7\",\n  \"dateOfBirth\": \"2000-01-01\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error code is VALID_001\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", false);",
+                  "    pm.expect(j.error).to.have.property(\"code\", \"VALID_001\");",
+                  "});",
+                  "pm.test(\"Field detail mentions password\", () => {",
+                  "    const fields = pm.response.json().error.details.map(x => x.field);",
+                  "    pm.expect(fields).to.include(\"password\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /users - [Negative] Age < 16 (2015-01-01 -> 400 VALID_001)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            },
+            "description": "TC-AUTH-004 (FRQ1 / BR-AUTH-03): Chặn người dưới 16 tuổi đăng ký.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"bva.age15.{{$timestamp}}@demo.vn\",\n  \"password\": \"Matkhau123\",\n  \"fullName\": \"Test Under 16\",\n  \"dateOfBirth\": \"2015-01-01\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error code is VALID_001\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", false);",
+                  "    pm.expect(j.error).to.have.property(\"code\", \"VALID_001\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /users - [Negative] Duplicate email different case (409 AUTH_004)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            },
+            "description": "TC-AUTH-005 (FRQ1 / BR-AUTH-01): Email duy nhất không phân biệt hoa thường.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"HA@DEMO.FAMILYCONNECT.VN\",\n  \"password\": \"Matkhau123\",\n  \"fullName\": \"Duplicate Ha\",\n  \"dateOfBirth\": \"1995-05-05\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Error code is AUTH_004\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", false);",
+                  "    pm.expect(j.error).to.have.property(\"code\", \"AUTH_004\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/login - New user login (membership NONE -> 200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "TC-AUTH-006 (FRQ2): Đăng nhập tài khoản mới chưa thuộc gia đình nào.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"Matkhau8\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response follows standard success envelope\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", true);",
+                  "    pm.expect(j).to.have.property(\"data\");",
+                  "});",
+                  "pm.test(\"Response time < 1500ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1500); });",
+                  "const d = pm.response.json().data;",
+                  "pm.environment.set(\"testUserToken\", d.accessToken);",
+                  "pm.environment.set(\"testUserRefreshToken\", d.refreshToken);",
+                  "pm.test(\"Membership is NONE\", () => pm.expect(d.membership.status).to.eql(\"NONE\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/login - [Negative] Unknown email (401 AUTH_001)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "TC-AUTH-007 (FRQ2 / BR-AUTH-04): Trả 401 AUTH_001 chung thông điệp, không lộ email.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"khongtontai.{{$timestamp}}@demo.vn\",\n  \"password\": \"WrongPassword1\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"Error code is AUTH_001\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", false);",
+                  "    pm.expect(j.error).to.have.property(\"code\", \"AUTH_001\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/refresh - Rotate single-use refresh token (200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "refresh"
+              ]
+            },
+            "description": "TC-AUTH-010 (FRQ3 / BR-AUTH-05): Cấp cặp token mới và thu hồi token cũ.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{testUserRefreshToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response follows standard success envelope\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", true);",
+                  "    pm.expect(j).to.have.property(\"data\");",
+                  "});",
+                  "pm.test(\"Response time < 1500ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1500); });",
+                  "const d = pm.response.json().data;",
+                  "pm.environment.set(\"testUserToken\", d.accessToken);",
+                  "pm.environment.set(\"testUserRefreshToken2\", d.refreshToken);",
+                  "pm.test(\"New refreshToken differs from old\", () => pm.expect(d.refreshToken).to.not.eql(pm.environment.get(\"testUserRefreshToken\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/refresh - [Negative] Reuse rotated refresh token (401 AUTH_002)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "refresh"
+              ]
+            },
+            "description": "TC-AUTH-010 (FRQ3): Dùng lại refresh token cũ đã xoay vòng bị từ chối 401 AUTH_002.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{testUserRefreshToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"Error code is AUTH_002\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", false);",
+                  "    pm.expect(j.error).to.have.property(\"code\", \"AUTH_002\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT /users/me/password - [Negative] Wrong current password (400 VALID_001)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/me/password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me",
+                "password"
+              ]
+            },
+            "description": "TC-AUTH-012 (FRQ4): Sai mật khẩu hiện tại trả 400 VALID_001 field=currentPassword.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{testUserToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"SaiCurrent123\",\n  \"newPassword\": \"MatkhauMoi@2026\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error code is VALID_001\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", false);",
+                  "    pm.expect(j.error).to.have.property(\"code\", \"VALID_001\");",
+                  "});",
+                  "pm.test(\"Field is currentPassword\", () => pm.expect(pm.response.json().error.details.map(x => x.field)).to.include(\"currentPassword\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT /users/me/password - Change password valid (200 & revoke refresh)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/me/password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me",
+                "password"
+              ]
+            },
+            "description": "TC-AUTH-013 (FRQ4 / BR-AUTH-05): Đổi mật khẩu thành công và thu hồi refresh token cũ.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{testUserToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"Matkhau8\",\n  \"newPassword\": \"MatkhauMoi@2026\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response follows standard success envelope\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", true);",
+                  "    pm.expect(j).to.have.property(\"data\");",
+                  "});",
+                  "pm.test(\"Response time < 1500ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1500); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/refresh - [Negative] Old refresh revoked after password change (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "refresh"
+              ]
+            },
+            "description": "TC-AUTH-013 (FRQ4): Xác nhận refresh token cũ không còn hiệu lực sau khi đổi mật khẩu.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{testUserRefreshToken2}}\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"Error code is AUTH_002\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", false);",
+                  "    pm.expect(j.error).to.have.property(\"code\", \"AUTH_002\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE /auth/sessions/current - Logout revokes sessions (200 data=null)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/sessions/current",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "sessions",
+                "current"
+              ]
+            },
+            "description": "TC-AUTH-011 (FRQ3): Đăng xuất thu hồi toàn bộ refresh token, trả 200 data=null.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{testUserToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response follows standard success envelope\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", true);",
+                  "    pm.expect(j).to.have.property(\"data\");",
+                  "});",
+                  "pm.test(\"Response time < 1500ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1500); });",
+                  "pm.test(\"data is null\", () => pm.expect(pm.response.json().data).to.eql(null));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /users/:userId/password-reset-codes - [Negative] BRANCH_ADMIN Chi 3 denied (403)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{haUserId}}/password-reset-codes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{haUserId}}",
+                "password-reset-codes"
+              ]
+            },
+            "description": "TC-AUTH-014 (FRQ5 / BR-AUTH-24): Trưởng chi có gán chi không được cấp mã đặt lại mật khẩu.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hungToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"Error code is PERM_001\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", false);",
+                  "    pm.expect(j.error).to.have.property(\"code\", \"PERM_001\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /users/:userId/password-reset-codes - SYSTEM_ADMIN issues 8-char code (201)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{testUserId}}/password-reset-codes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{testUserId}}",
+                "password-reset-codes"
+              ]
+            },
+            "description": "TC-AUTH-014 (FRQ5 / UC-AUTH-15): Cấp mã đặt lại mật khẩu 8 ký tự một lần (hết hạn 30 phút).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Response follows standard success envelope\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", true);",
+                  "    pm.expect(j).to.have.property(\"data\");",
+                  "});",
+                  "pm.test(\"Response time < 1500ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1500); });",
+                  "const d = pm.response.json().data;",
+                  "pm.environment.set(\"resetCode\", d.code);",
+                  "pm.test(\"Code has 8 chars & expiresAt\", () => {",
+                  "    pm.expect(d.code).to.be.a(\"string\").with.lengthOf(8);",
+                  "    pm.expect(d.expiresAt).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/password-resets - Reset password with 1-time code (200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/password-resets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "password-resets"
+              ]
+            },
+            "description": "TC-AUTH-014 (FRQ5): Dùng mã 8 ký tự đặt lại mật khẩu thành công.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"code\": \"{{resetCode}}\",\n  \"newPassword\": \"MatkhauReset@2026\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response follows standard success envelope\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", true);",
+                  "    pm.expect(j).to.have.property(\"data\");",
+                  "});",
+                  "pm.test(\"Response time < 1500ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1500); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/password-resets - [Negative] Reuse used reset code (400 VALID_001)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/password-resets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "password-resets"
+              ]
+            },
+            "description": "TC-AUTH-014 (FRQ5): Dùng lại mã đã dùng bị từ chối 400 VALID_001 (field=code).",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"code\": \"{{resetCode}}\",\n  \"newPassword\": \"MatkhauReset2@2026\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error code is VALID_001\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", false);",
+                  "    pm.expect(j.error).to.have.property(\"code\", \"VALID_001\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/login - Login test user with reset password (200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Xác nhận mật khẩu mới sau reset hoạt động và cập nhật testUserToken cho các bước tiếp theo.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"MatkhauReset@2026\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response follows standard success envelope\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", true);",
+                  "    pm.expect(j).to.have.property(\"data\");",
+                  "});",
+                  "pm.test(\"Response time < 1500ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1500); });",
+                  "pm.environment.set(\"testUserToken\", pm.response.json().data.accessToken);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03. Profile (UC-AUTH-05)",
+      "description": "Xem & cập nhật hồ sơ cá nhân (kể cả thành viên chưa duyệt PENDING).",
+      "item": [
+        {
+          "name": "GET /users/me - View profile when PENDING (tu@demo -> 200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            },
+            "description": "TC-AUTH-016 (FRQ6): Tài khoản PENDING vẫn xem được hồ sơ của chính mình.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{pendingToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response follows standard success envelope\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", true);",
+                  "    pm.expect(j).to.have.property(\"data\");",
+                  "});",
+                  "pm.test(\"Response time < 1500ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1500); });",
+                  "pm.test(\"Returns tu@demo email\", () => pm.expect(pm.response.json().data.email).to.eql(pm.environment.get(\"tuEmail\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH /users/me - Update own profile valid (200)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            },
+            "description": "TC-AUTH-016 (FRQ6): Cập nhật họ tên & SĐT hợp lệ.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{testUserToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Nguyễn Văn Postman QA\",\n  \"phone\": \"0912345678\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response follows standard success envelope\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", true);",
+                  "    pm.expect(j).to.have.property(\"data\");",
+                  "});",
+                  "pm.test(\"Response time < 1500ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1500); });",
+                  "pm.test(\"FullName updated\", () => pm.expect(pm.response.json().data.fullName).to.eql(\"Nguyễn Văn Postman QA\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH /users/me - [Negative] Update dateOfBirth < 16 years (400 VALID_001)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            },
+            "description": "TC-AUTH-016 (FRQ6 / BR-AUTH-03): Chặn sửa ngày sinh về dưới 16 tuổi.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{testUserToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dateOfBirth\": \"2015-01-01\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error code is VALID_001\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", false);",
+                  "    pm.expect(j.error).to.have.property(\"code\", \"VALID_001\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04. Membership & Join Requests (UC-AUTH-06, 07)",
+      "description": "Kiểm tra trạng thái membership, gửi yêu cầu tham gia, chống IDOR hủy yêu cầu và duyệt theo phạm vi chi.",
+      "item": [
+        {
+          "name": "GET /users/me/membership - Check NONE status (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/me/membership",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me",
+                "membership"
+              ]
+            },
+            "description": "FRQ7: Trả trạng thái NONE cho người dùng mới.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{testUserToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response follows standard success envelope\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", true);",
+                  "    pm.expect(j).to.have.property(\"data\");",
+                  "});",
+                  "pm.test(\"Response time < 1500ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1500); });",
+                  "pm.test(\"Status is NONE\", () => pm.expect(pm.response.json().data.status).to.eql(\"NONE\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /join-requests - [Negative] Invalid UUID code (404 NOT_FOUND_001)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/join-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "join-requests"
+              ]
+            },
+            "description": "TC-AUTH-017 (FRQ7): Mã gia đình/chi không tồn tại trả 404 NOT_FOUND_001.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{testUserToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"00000000-0000-0000-0000-000000000000\",\n  \"message\": \"Fake code\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Error code is NOT_FOUND_001\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", false);",
+                  "    pm.expect(j.error).to.have.property(\"code\", \"NOT_FOUND_001\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /join-requests - Request join Chi 3 valid (201 PENDING)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/join-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "join-requests"
+              ]
+            },
+            "description": "TC-AUTH-017 (FRQ7): Gửi yêu cầu bằng mã Chi 3 thành công.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{testUserToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{chi3Id}}\",\n  \"message\": \"Xin vào Chi 3 (Postman M1)\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Response follows standard success envelope\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", true);",
+                  "    pm.expect(j).to.have.property(\"data\");",
+                  "});",
+                  "pm.test(\"Response time < 1500ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1500); });",
+                  "const d = pm.response.json().data;",
+                  "pm.environment.set(\"joinRequestId\", d.id);",
+                  "pm.test(\"Status is PENDING\", () => pm.expect(d.status).to.eql(\"PENDING\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /join-requests - [Negative] Duplicate join request (409 AUTH_005)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/join-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "join-requests"
+              ]
+            },
+            "description": "TC-AUTH-017 (FRQ7 / BR-AUTH-08): Chặn gửi trùng khi đang có yêu cầu PENDING.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{testUserToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{chi3Id}}\",\n  \"message\": \"Gửi trùng\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Error code is AUTH_005\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", false);",
+                  "    pm.expect(j.error).to.have.property(\"code\", \"AUTH_005\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE /join-requests/:id - [Negative IDOR] Cancel other user request (403 PERM_001)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/join-requests/{{tuJoinRequestId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "join-requests",
+                "{{tuJoinRequestId}}"
+              ]
+            },
+            "description": "TC-AUTH-018 (FRQ7): Không thể hủy yêu cầu tham gia của người khác.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{testUserToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"Error code is PERM_001\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", false);",
+                  "    pm.expect(j.error).to.have.property(\"code\", \"PERM_001\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE /join-requests/:id - Cancel own join request (200)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/join-requests/{{joinRequestId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "join-requests",
+                "{{joinRequestId}}"
+              ]
+            },
+            "description": "TC-AUTH-018 (FRQ7): Chính chủ tự hủy yêu cầu PENDING thành công.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{testUserToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response follows standard success envelope\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", true);",
+                  "    pm.expect(j).to.have.property(\"data\");",
+                  "});",
+                  "pm.test(\"Response time < 1500ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1500); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /join-requests - Resubmit join Chi 3 for approval (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/join-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "join-requests"
+              ]
+            },
+            "description": "Gửi lại yêu cầu sau khi hủy để test luồng duyệt của Trưởng chi 3.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{testUserToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{chi3Id}}\",\n  \"message\": \"Gửi lại xin duyệt vào Chi 3\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Response follows standard success envelope\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", true);",
+                  "    pm.expect(j).to.have.property(\"data\");",
+                  "});",
+                  "pm.test(\"Response time < 1500ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1500); });",
+                  "pm.environment.set(\"joinRequestId\", pm.response.json().data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /posts - [Negative] Unverified user blocked before approval (403 PERM_002)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/posts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts"
+              ]
+            },
+            "description": "TC-AUTH-019 (FRQ10 / BR-AUTH-07): Thành viên chưa duyệt gọi API dữ liệu gia đình nhận 403 PERM_002.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{testUserToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"Error code is PERM_002\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", false);",
+                  "    pm.expect(j.error).to.have.property(\"code\", \"PERM_002\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /join-requests?status=PENDING - BRANCH_ADMIN Chi 3 lists requests (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/join-requests?status=PENDING",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "join-requests"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "PENDING"
+                }
+              ]
+            },
+            "description": "TC-AUTH-019 (FRQ8): Trưởng chi 3 xem danh sách yêu cầu chờ duyệt trong phạm vi chi mình.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hungToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response follows standard success envelope\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", true);",
+                  "    pm.expect(j).to.have.property(\"data\");",
+                  "});",
+                  "pm.test(\"Response time < 1500ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1500); });",
+                  "pm.test(\"Contains test user joinRequestId\", () => {",
+                  "    const ids = pm.response.json().data.map(x => x.id);",
+                  "    pm.expect(ids).to.include(pm.environment.get(\"joinRequestId\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH /join-requests/:id - BRANCH_ADMIN Chi 3 approves (200 APPROVED)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/join-requests/{{joinRequestId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "join-requests",
+                "{{joinRequestId}}"
+              ]
+            },
+            "description": "TC-AUTH-019 (FRQ8): Trưởng chi 3 phê duyệt yêu cầu.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hungToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"APPROVED\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response follows standard success envelope\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", true);",
+                  "    pm.expect(j).to.have.property(\"data\");",
+                  "});",
+                  "pm.test(\"Response time < 1500ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1500); });",
+                  "pm.test(\"Status is APPROVED\", () => pm.expect(pm.response.json().data.status).to.eql(\"APPROVED\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /posts - Immediate access with SAME accessToken after approval (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/posts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts"
+              ]
+            },
+            "description": "TC-AUTH-019 (FRQ8 / BR-AUTH-11): Quyền xem dữ liệu gia đình có hiệu lực ngay không cần đăng nhập lại.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{testUserToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response follows standard success envelope\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", true);",
+                  "    pm.expect(j).to.have.property(\"data\");",
+                  "});",
+                  "pm.test(\"Response time < 1500ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1500); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05. Family Roles & RBAC / IDOR (UC-AUTH-13, 14)",
+      "description": "Bổ nhiệm/thu quyền Trưởng chi, kiểm tra không lộ email/SĐT, ma trận RBAC 4 vai trò và cô lập chéo gia đình.",
+      "item": [
+        {
+          "name": "GET /families/:familyId/accounts - [Negative] MEMBER denied (403 PERM_001)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/families/{{nguyenFamilyId}}/accounts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "families",
+                "{{nguyenFamilyId}}",
+                "accounts"
+              ]
+            },
+            "description": "TC-AUTH-022 (FRQ9): MEMBER không được xem danh sách phân công Trưởng chi.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{memberToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"Error code is PERM_001\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", false);",
+                  "    pm.expect(j.error).to.have.property(\"code\", \"PERM_001\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /families/:familyId/accounts - Head of Family lists (200, no PII)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/families/{{nguyenFamilyId}}/accounts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "families",
+                "{{nguyenFamilyId}}",
+                "accounts"
+              ]
+            },
+            "description": "TC-AUTH-022 (FRQ9 / BR-AUTH-22): Trưởng họ xem danh sách tài khoản, không lộ email hay số điện thoại.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{branchAdminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response follows standard success envelope\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", true);",
+                  "    pm.expect(j).to.have.property(\"data\");",
+                  "});",
+                  "pm.test(\"Response time < 1500ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1500); });",
+                  "pm.test(\"Does not leak email or phone\", () => {",
+                  "    const txt = pm.response.text();",
+                  "    pm.expect(txt).to.not.include(\"@demo.familyconnect.vn\");",
+                  "    pm.expect(txt).to.not.include(\"\\\"phone\\\"\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT /families/:familyId/accounts/:userId - [Negative] Self-revoke last Head (409 ADM_001)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/families/{{nguyenFamilyId}}/accounts/{{phucUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "families",
+                "{{nguyenFamilyId}}",
+                "accounts",
+                "{{phucUserId}}"
+              ]
+            },
+            "description": "TC-AUTH-022 (FRQ9 / BR-AUTH-22): Không được tự thu quyền Trưởng họ cuối cùng.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{branchAdminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"MEMBER\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Error code is ADM_001\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", false);",
+                  "    pm.expect(j.error).to.have.property(\"code\", \"ADM_001\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT /families/:familyId/accounts/:userId - Appoint BRANCH_ADMIN Chi 1 (200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/families/{{nguyenFamilyId}}/accounts/{{testUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "families",
+                "{{nguyenFamilyId}}",
+                "accounts",
+                "{{testUserId}}"
+              ]
+            },
+            "description": "TC-AUTH-022 (FRQ9): Trưởng họ bổ nhiệm thành viên lên Trưởng Chi 1.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{branchAdminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"BRANCH_ADMIN\",\n  \"branchId\": \"{{chi1Id}}\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response follows standard success envelope\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", true);",
+                  "    pm.expect(j).to.have.property(\"data\");",
+                  "});",
+                  "pm.test(\"Response time < 1500ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1500); });",
+                  "pm.test(\"Role is BRANCH_ADMIN\", () => pm.expect(pm.response.json().data.role).to.eql(\"BRANCH_ADMIN\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT /families/:familyId/accounts/:userId - Revoke back to MEMBER (200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/families/{{nguyenFamilyId}}/accounts/{{testUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "families",
+                "{{nguyenFamilyId}}",
+                "accounts",
+                "{{testUserId}}"
+              ]
+            },
+            "description": "TC-AUTH-022 (FRQ9): Trưởng họ thu quyền về lại MEMBER.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{branchAdminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"MEMBER\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response follows standard success envelope\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", true);",
+                  "    pm.expect(j).to.have.property(\"data\");",
+                  "});",
+                  "pm.test(\"Response time < 1500ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1500); });",
+                  "pm.test(\"Role reverted to MEMBER\", () => pm.expect(pm.response.json().data.role).to.eql(\"MEMBER\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /families/:tranFamilyId - [Negative IDOR] Nguyen MEMBER accesses Tran family (403)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/families/{{tranFamilyId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "families",
+                "{{tranFamilyId}}"
+              ]
+            },
+            "description": "TC-AUTH-024 (FRQ10 / BR-AUTH-07): Cô lập dữ liệu chéo gia đình (Cross-Family IDOR).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{memberToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"Error code is PERM_001\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", false);",
+                  "    pm.expect(j.error).to.have.property(\"code\", \"PERM_001\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /admin/users - [Negative RBAC] GUEST no token (401 AUTH_002)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users"
+              ]
+            },
+            "description": "TC-AUTH-023 (FRQ10): Thiếu JWT trả 401 AUTH_002.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"Error code is AUTH_002\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", false);",
+                  "    pm.expect(j.error).to.have.property(\"code\", \"AUTH_002\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /admin/users - [Negative RBAC] MEMBER accesses Admin API (403 PERM_001)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users"
+              ]
+            },
+            "description": "TC-AUTH-023 (FRQ10): MEMBER bị chặn truy cập nhóm /admin/*.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{memberToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"Error code is PERM_001\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", false);",
+                  "    pm.expect(j.error).to.have.property(\"code\", \"PERM_001\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /admin/users - [Negative RBAC] BRANCH_ADMIN accesses Admin API (403 PERM_001)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users"
+              ]
+            },
+            "description": "TC-AUTH-023 (FRQ10): BRANCH_ADMIN bị chặn truy cập nhóm /admin/*.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{branchAdminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"Error code is PERM_001\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", false);",
+                  "    pm.expect(j.error).to.have.property(\"code\", \"PERM_001\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06. Admin Users & Moderation (UC-AUTH-08, 09)",
+      "description": "Quản lý người dùng (tìm không dấu, khóa/mở khóa, chống tự khóa, tách biệt SYSTEM_ADMIN) và hàng đợi kiểm duyệt nội dung.",
+      "item": [
+        {
+          "name": "GET /admin/users?q=Nguyen Van Postman - Search unaccented Vietnamese (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/users?q=Nguyen Van Postman&page=0&size=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "Nguyen Van Postman"
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "TC-AUTH-025 (FRQ11): Tìm kiếm tiếng Việt không phân biệt hoa thường & dấu.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response follows standard success envelope\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", true);",
+                  "    pm.expect(j).to.have.property(\"data\");",
+                  "});",
+                  "pm.test(\"Response time < 1500ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1500); });",
+                  "pm.test(\"Found test user by unaccented query\", () => pm.expect(pm.response.text()).to.include(pm.environment.get(\"testEmail\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /admin/users/:userId - Get user detail (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/{{testUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                "{{testUserId}}"
+              ]
+            },
+            "description": "FRQ11: Xem chi tiết tài khoản người dùng.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response follows standard success envelope\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", true);",
+                  "    pm.expect(j).to.have.property(\"data\");",
+                  "});",
+                  "pm.test(\"Response time < 1500ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1500); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH /admin/users/:userId - [Negative] Lock with empty reason (400 VALID_001)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/{{testUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                "{{testUserId}}"
+              ]
+            },
+            "description": "TC-AUTH-025 (FRQ11 / BR-AUTH-13): Khóa tài khoản bắt buộc nhập lý do.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"LOCKED\",\n  \"lockReason\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error code is VALID_001\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", false);",
+                  "    pm.expect(j.error).to.have.property(\"code\", \"VALID_001\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH /admin/users/:userId - Lock user with reason (200 LOCKED)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/{{testUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                "{{testUserId}}"
+              ]
+            },
+            "description": "TC-AUTH-025 (FRQ11): Khóa tài khoản thành công.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"LOCKED\",\n  \"lockReason\": \"Kiểm thử khóa tài khoản (Postman M1)\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response follows standard success envelope\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", true);",
+                  "    pm.expect(j).to.have.property(\"data\");",
+                  "});",
+                  "pm.test(\"Response time < 1500ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1500); });",
+                  "pm.test(\"Status is LOCKED\", () => pm.expect(pm.response.json().data.status).to.eql(\"LOCKED\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /users/me - [Negative] Locked user blocked immediately (403 AUTH_003)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            },
+            "description": "TC-AUTH-025 (FRQ10 / BR-AUTH-05): Tài khoản bị khóa bị chặn ngay bằng JWT đang còn hạn.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{testUserToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"Error code is AUTH_003\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", false);",
+                  "    pm.expect(j.error).to.have.property(\"code\", \"AUTH_003\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH /admin/users/:userId - Unlock user back to ACTIVE (200)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/{{testUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                "{{testUserId}}"
+              ]
+            },
+            "description": "TC-AUTH-025 (FRQ11): Mở khóa lại tài khoản kiểm thử về ACTIVE.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ACTIVE\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response follows standard success envelope\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", true);",
+                  "    pm.expect(j).to.have.property(\"data\");",
+                  "});",
+                  "pm.test(\"Response time < 1500ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1500); });",
+                  "pm.test(\"Status is ACTIVE\", () => pm.expect(pm.response.json().data.status).to.eql(\"ACTIVE\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH /admin/users/:adminUserId - [Negative] Prevent self-lock Admin (409 ADM_001)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/{{adminUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                "{{adminUserId}}"
+              ]
+            },
+            "description": "TC-AUTH-026 (FRQ11 / BR-AUTH-13): Không thể tự khóa SYSTEM_ADMIN cuối cùng.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"LOCKED\",\n  \"lockReason\": \"Self lock test\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Error code is ADM_001\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", false);",
+                  "    pm.expect(j.error).to.have.property(\"code\", \"ADM_001\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT /admin/users/:haUserId/roles - [Negative] Promote family member to SYSTEM_ADMIN (400)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/{{haUserId}}/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                "{{haUserId}}",
+                "roles"
+              ]
+            },
+            "description": "TC-AUTH-026 (FRQ11 / BR-AUTH-08): Không thêm SYSTEM_ADMIN cho người đã thuộc gia đình.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roles\": [\n    \"MEMBER\",\n    \"SYSTEM_ADMIN\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error code is VALID_001\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", false);",
+                  "    pm.expect(j.error).to.have.property(\"code\", \"VALID_001\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT /admin/users/:adminUserId/membership - [Negative] Assign family to SYSTEM_ADMIN (400)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/{{adminUserId}}/membership",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                "{{adminUserId}}",
+                "membership"
+              ]
+            },
+            "description": "TC-AUTH-026 (FRQ11 / BR-AUTH-08): SYSTEM_ADMIN không thuộc gia đình nào.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"familyId\": \"{{nguyenFamilyId}}\",\n  \"role\": \"MEMBER\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error code is VALID_001\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", false);",
+                  "    pm.expect(j.error).to.have.property(\"code\", \"VALID_001\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /admin/content-reports - List pending moderation queue (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/content-reports?status=PENDING&page=0&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "content-reports"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "PENDING"
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "UC-AUTH-09: Quản trị viên xem hàng đợi nội dung bị báo cáo toàn hệ thống.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response follows standard success envelope\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", true);",
+                  "    pm.expect(j).to.have.property(\"data\");",
+                  "});",
+                  "pm.test(\"Response time < 1500ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1500); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07. Admin Audit, Backups & Configs (UC-AUTH-10..12)",
+      "description": "Nhật ký kiểm toán, sao lưu/khôi phục dữ liệu và cấu hình hệ thống (tự khôi phục về mặc định sau khi test).",
+      "item": [
+        {
+          "name": "GET /admin/audit-logs?action=USER_LOCKED - Filter audit logs (200, no secrets)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/audit-logs?action=USER_LOCKED&page=0&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "audit-logs"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "USER_LOCKED"
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "TC-AUTH-027 (FRQ12 / BR-AUTH-16): Lọc audit log và kiểm tra không lộ mật khẩu/mã reset.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response follows standard success envelope\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", true);",
+                  "    pm.expect(j).to.have.property(\"data\");",
+                  "});",
+                  "pm.test(\"Response time < 1500ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1500); });",
+                  "pm.test(\"Has USER_LOCKED records & no secrets leaked\", () => {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j.meta.total).to.be.at.least(1);",
+                  "    pm.expect(pm.response.text()).to.not.include(\"MatkhauMoi@2026\");",
+                  "    pm.expect(pm.response.text()).to.not.include(\"Admin@2026\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /admin/audit-logs?size=101 - [Negative] Exceed max page size (400 VALID_001)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/audit-logs?page=0&size=101",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "audit-logs"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "101"
+                }
+              ]
+            },
+            "description": "TC-AUTH-027 (FRQ12): BVA vượt biên size > 100.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error code is VALID_001\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", false);",
+                  "    pm.expect(j.error).to.have.property(\"code\", \"VALID_001\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /admin/backups - Create PostgreSQL + uploads backup (201)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/backups",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "backups"
+              ]
+            },
+            "description": "TC-AUTH-028 (FRQ13): Tạo bản sao lưu .tar.gz.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Returns valid backupId\", () => {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j.success).to.eql(true);",
+                  "    pm.expect(j.data.id).to.match(/^familyconnect-\\d{8}-\\d{6}$/);",
+                  "    pm.environment.set(\"backupId\", j.data.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /admin/backups - List backup archives (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/backups",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "backups"
+              ]
+            },
+            "description": "TC-AUTH-028 (FRQ13): Liệt kê các bản sao lưu mới nhất trước.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response follows standard success envelope\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", true);",
+                  "    pm.expect(j).to.have.property(\"data\");",
+                  "});",
+                  "pm.test(\"Response time < 1500ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1500); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /admin/restores - [Negative] Lowercase confirmText \"restore\" (400 VALID_001)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/restores",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "restores"
+              ]
+            },
+            "description": "TC-AUTH-028 (FRQ13 / BR-AUTH-17): Bắt buộc nhập đúng chuỗi in hoa RESTORE.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"backupId\": \"{{backupId}}\",\n  \"confirmText\": \"restore\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error code is VALID_001\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", false);",
+                  "    pm.expect(j.error).to.have.property(\"code\", \"VALID_001\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /admin/restores - [Negative] Non-existent valid-format backupId (404 NOT_FOUND_001)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/restores",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "restores"
+              ]
+            },
+            "description": "TC-AUTH-028 (FRQ13): BackupId đúng regex nhưng không tồn tại trả 404 NOT_FOUND_001.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"backupId\": \"familyconnect-19990101-000000\",\n  \"confirmText\": \"RESTORE\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Error code is NOT_FOUND_001\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", false);",
+                  "    pm.expect(j.error).to.have.property(\"code\", \"NOT_FOUND_001\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /admin/configs - List system configs (200, no secrets)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/configs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "configs"
+              ]
+            },
+            "description": "TC-AUTH-029 (FRQ14 / BR-AUTH-18): Không chứa JWT_SECRET hay POSTGRES_PASSWORD.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response follows standard success envelope\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", true);",
+                  "    pm.expect(j).to.have.property(\"data\");",
+                  "});",
+                  "pm.test(\"Response time < 1500ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1500); });",
+                  "pm.test(\"No env secrets exposed\", () => {",
+                  "    const txt = pm.response.text();",
+                  "    pm.expect(txt).to.not.include(\"JWT_SECRET\");",
+                  "    pm.expect(txt).to.not.include(\"POSTGRES_PASSWORD\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT /admin/configs/auth.access_token_minutes - [Negative] Below min=5 (4 -> 400)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/configs/auth.access_token_minutes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "configs",
+                "auth.access_token_minutes"
+              ]
+            },
+            "description": "TC-AUTH-029 (FRQ14): BVA ngoài biên dưới (min=5).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"value\": \"4\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error code is VALID_001\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", false);",
+                  "    pm.expect(j.error).to.have.property(\"code\", \"VALID_001\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT /admin/configs/auth.access_token_minutes - Update max boundary 60 (200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/configs/auth.access_token_minutes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "configs",
+                "auth.access_token_minutes"
+              ]
+            },
+            "description": "TC-AUTH-029 (FRQ14): BVA đúng biên trên hợp lệ (60 phút).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"value\": \"60\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response follows standard success envelope\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", true);",
+                  "    pm.expect(j).to.have.property(\"data\");",
+                  "});",
+                  "pm.test(\"Response time < 1500ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1500); });",
+                  "pm.test(\"Value saved as 60\", () => pm.expect(pm.response.json().data.value).to.eql(\"60\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT /admin/configs/auth.access_token_minutes - Restore default 15 (200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/configs/auth.access_token_minutes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "configs",
+                "auth.access_token_minutes"
+              ]
+            },
+            "description": "Khôi phục cấu hình mặc định 15 phút sau kiểm thử.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"value\": \"15\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response follows standard success envelope\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", true);",
+                  "    pm.expect(j).to.have.property(\"data\");",
+                  "});",
+                  "pm.test(\"Response time < 1500ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1500); });",
+                  "pm.test(\"Value restored to 15\", () => pm.expect(pm.response.json().data.value).to.eql(\"15\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT /admin/configs/key.khong.ton.tai - [Negative] Unknown config key (404)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/configs/key.khong.ton.tai",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "configs",
+                "key.khong.ton.tai"
+              ]
+            },
+            "description": "TC-AUTH-029 (FRQ14): Khóa không tồn tại trả 404 NOT_FOUND_001.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"value\": \"1\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Error code is NOT_FOUND_001\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j).to.have.property(\"success\", false);",
+                  "    pm.expect(j.error).to.have.property(\"code\", \"NOT_FOUND_001\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
