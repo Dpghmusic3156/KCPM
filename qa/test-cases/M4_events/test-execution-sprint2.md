@@ -1,7 +1,7 @@
 # Báo cáo thực thi kiểm thử Sprint 2 — Module 4 (Sự kiện, RSVP & Điểm danh)
 
 - **Ticket:** `TEST-21` | **Phụ trách:** TV4 — Hoàng Nguyễn Vũ | **Ngày chạy:** 02/01/2027
-- **Người thực hiện:** AI (Claude Code) chạy thay theo yêu cầu của TV4. TV4 cần tự kiểm chứng lại 3 lỗi trước khi log Jira.
+- **Người thực hiện:** AI (Claude Code) chạy thay theo yêu cầu của TV4. TV4 tạo 3 Bug trên Jira.
 - **Môi trường:** Docker local (`db`, `backend`, `frontend` đều `healthy`), commit `f384cde`, dữ liệu `seed-demo.ps1`
 - **Tài khoản:** `phuc`, `hung` (BRANCH_ADMIN); `ha`, `lan`, `khoa`, `minh` (MEMBER); `tu` (chờ duyệt); `quy` (họ Trần)
 
@@ -18,13 +18,13 @@
 
 ## 2. Lỗi tìm thấy
 
-Chi tiết trong [`bug-reports-sprint2.md`](bug-reports-sprint2.md). Chưa có mã Jira.
+Chi tiết trong [`bug-reports-sprint2.md`](bug-reports-sprint2.md).
 
-| Test case | Lỗi | Severity | Căn cứ |
-| :--- | :--- | :--- | :--- |
-| TC-EVT-024 | `MEMBER` không xem được thời điểm điểm danh | Major | BR-EVT-03, OpenAPI |
-| TC-EVT-006 | Tạo được sự kiện trong quá khứ | Minor | Đề xuất của TV4, SRS chưa quy định |
-| TC-EVT-025 | Điểm danh được khi sự kiện chưa diễn ra | Minor | Thống nhất với TV1, SRS chưa quy định |
+| Jira | Test case | Lỗi | Severity | Căn cứ |
+| :--- | :--- | :--- | :--- | :--- |
+| [`TEST-47`](https://giahuy552345.atlassian.net/browse/TEST-47) | TC-EVT-024 | `MEMBER` không xem được thời điểm điểm danh | Major | BR-EVT-03, OpenAPI |
+| [`TEST-48`](https://giahuy552345.atlassian.net/browse/TEST-48) | TC-EVT-006 | Tạo được sự kiện trong quá khứ | Minor | Đề xuất của TV4, SRS chưa quy định |
+| [`TEST-49`](https://giahuy552345.atlassian.net/browse/TEST-49) | TC-EVT-025 | Điểm danh được khi sự kiện chưa diễn ra | Minor | Thống nhất với TV1, SRS chưa quy định |
 
 ## 3. Cách chạy
 

@@ -1,6 +1,6 @@
 # Bug Report Sprint 2 — Module 4 (TEST-21)
 
-Ba lỗi dưới đây soạn theo `qa/jira/bug-report-template.md`, chưa có mã Jira. Sau khi tạo Bug, điền mã vào cột `Bug ID (Jira)` của CSV.
+Ba lỗi dưới đây soạn theo `qa/jira/bug-report-template.md`, đã được TV4 tạo trên Jira.
 
 **Môi trường chung:** Docker local, commit `f384cde`, ngày 02/01/2027; trình duyệt trong ứng dụng Claude (Chromium) và gọi API trực tiếp; dữ liệu `seed-demo.ps1`.
 
@@ -8,7 +8,7 @@ Ba lỗi dưới đây soạn theo `qa/jira/bug-report-template.md`, chưa có m
 
 ## Bug 1 — `[TV4][M4] MEMBER không xem được thời điểm điểm danh của người tham dự`
 
-- **Test case:** TC-EVT-024 | **Severity:** Major
+- **Jira:** [`TEST-47`](https://giahuy552345.atlassian.net/browse/TEST-47) | **Test case:** TC-EVT-024 | **Severity:** Major
 - **URL / Endpoint:** `/events`, `GET /api/v1/events/{id}/participants`
 - **Tài khoản:** `ha@demo.familyconnect.vn` (MEMBER), đối chiếu `phuc@demo.familyconnect.vn` (BRANCH_ADMIN)
 
@@ -28,7 +28,7 @@ Ba lỗi dưới đây soạn theo `qa/jira/bug-report-template.md`, chưa có m
 
 ## Bug 2 — `[TV4][M4] Tạo được sự kiện có thời gian bắt đầu trong quá khứ`
 
-- **Test case:** TC-EVT-006 | **Severity:** Minor
+- **Jira:** [`TEST-48`](https://giahuy552345.atlassian.net/browse/TEST-48) | **Test case:** TC-EVT-006 | **Severity:** Minor
 - **URL / Endpoint:** `/events`, `POST /api/v1/events`
 - **Tài khoản:** `ha@demo.familyconnect.vn` (MEMBER)
 
@@ -45,7 +45,7 @@ Ba lỗi dưới đây soạn theo `qa/jira/bug-report-template.md`, chưa có m
 
 ## Bug 3 — `[TV4][M4] Điểm danh được khi sự kiện chưa diễn ra`
 
-- **Test case:** TC-EVT-025 | **Severity:** Minor
+- **Jira:** [`TEST-49`](https://giahuy552345.atlassian.net/browse/TEST-49) | **Test case:** TC-EVT-025 | **Severity:** Minor
 - **URL / Endpoint:** `/events`, `PUT /api/v1/events/{id}/participants/{participantId}/attendance`
 - **Tài khoản:** `phuc@demo.familyconnect.vn` (BRANCH_ADMIN)
 
